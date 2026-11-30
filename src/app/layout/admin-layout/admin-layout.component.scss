@@ -352,9 +352,13 @@ section {
   }
 
   .signed-in {
-    max-width: 42vw;
+    max-width: 52vw;
+    min-width: 0;
     font-size: 0.75rem;
     padding: 0.28rem 0.55rem 0.28rem 0.4rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .storefront {

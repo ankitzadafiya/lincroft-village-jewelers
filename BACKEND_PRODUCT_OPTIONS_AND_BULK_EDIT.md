@@ -18,7 +18,8 @@
 | 4 | New optional fields on inquiry items | `POST /api/inquiries`, `GET /api/admin/inquiries` | **Must** | Admin can't see which color / karat / size / custom request the customer chose |
 | 5 | New Excel import columns | `POST /api/admin/import/validate`, `/confirm` | **Must** | Bulk upload of the client's spreadsheet ignores options and color photos |
 | 6 | Bulk edit | **new** `POST /api/admin/products/bulk-update` | **Must** | "Bulk edit" button in admin shows an error |
-| 7 | Optional extras (filters, audit log) | — | Nice to have | Nothing |
+| 7 | **Bug:** `thumbnailUrl` still points at `/uploads/staging/…` (404) after save, §2.6 | admin product save | **Must** | Broken thumbnails (frontend now falls back to the full image) |
+| 8 | Optional extras (filters, audit log) | — | Nice to have | Nothing |
 
 Everything is backwards compatible: products without `options` behave exactly like today.
 
@@ -141,6 +142,21 @@ PUT /api/admin/products/p_42
   // …all existing fields unchanged
 }
 ```
+
+### 2.6 BUG: `thumbnailUrl` left pointing at the staging folder (please fix)
+
+Found on live product `LVJ-RNG-001` (2026-11-25). After saving a product, `url` is moved to the product folder but **`thumbnailUrl` still points to `/uploads/staging/…`, which returns 404**:
+
+```
+url          → /uploads/products/LVJ-RNG-001/media-01a2137e….jpg      200 OK
+thumbnailUrl → /uploads/staging/01a2137e-907a-…/media-01a2137e….jpg   404 Not Found
+```
+
+Result: thumbnails in the product gallery, product cards, search and the inquiry bag show as broken images.
+
+**Fix:** when moving a file from staging to `/uploads/products/{sku}/`, also move/re-generate the thumbnail and update `thumbnailUrl` (or set `thumbnailUrl = url` if no separate thumbnail is made). Please also repair existing rows whose `thumbnailUrl` contains `/uploads/staging/`.
+
+The frontend now falls back to `url` when a thumbnail fails to load, so the site looks right meanwhile, but it downloads full-size images for thumbnails until this is fixed.
 
 Error messages the admin shows as-is (`400`, `{ "message": "…" }`):
 - `"Enter a price for 18K, or untick it."`

@@ -219,6 +219,30 @@ import { BulkEditComponent } from '../bulk-edit/bulk-edit.component';
       overflow: hidden;
       box-shadow: var(--lvj-shadow-soft);
     }
+    /* Phones: keep columns readable and let the table scroll sideways */
+    @media (max-width: 760px) {
+      .head {
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .head-actions {
+        width: 100%;
+      }
+      .head-actions .btn {
+        flex: 1;
+        justify-content: center;
+      }
+      .search {
+        width: 100%;
+      }
+      .table-card {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .table-card ::ng-deep .p-datatable-table {
+        min-width: 680px;
+      }
+    }
     .status {
       display: inline-block;
       padding: 0.2rem 0.55rem;

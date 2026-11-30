@@ -10,6 +10,7 @@ import {
   untracked
 } from '@angular/core';
 import { ProductMedia } from '../../../core/models';
+import { ImgFallbackDirective } from '../../directives/img-fallback.directive';
 
 type GalleryItem =
   | { kind: 'image'; media: ProductMedia }
@@ -17,6 +18,7 @@ type GalleryItem =
 
 @Component({
   selector: 'app-product-gallery',
+  imports: [ImgFallbackDirective],
   templateUrl: './product-gallery.component.html',
   styleUrl: './product-gallery.component.scss'
 })

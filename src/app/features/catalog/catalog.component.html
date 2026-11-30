@@ -90,6 +90,7 @@
     } @else if (!products().length) {
       <app-empty-state title="No pieces matched these filters." message="Clear filters or try another category. The floor collection changes often." />
     } @else {
+      <h2 class="sr-only">{{ title() }} — {{ products().length }} pieces</h2>
       <div [class]="'grid-products cols-' + columns()">
         @for (product of products(); track product.id) {
           <app-product-card [product]="product" />

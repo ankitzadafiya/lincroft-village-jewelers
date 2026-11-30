@@ -1,275 +1,274 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/shop</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/best-sellers</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/new-arrivals</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://lincroft-village-jewelers.netlify.app/custom-jewelry</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://lincroft-village-jewelers.netlify.app/services</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://lincroft-village-jewelers.netlify.app/contact</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lincroft-village-jewelers.netlify.app/designers</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://lincroft-village-jewelers.netlify.app/designers/heritage-collection</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://lincroft-village-jewelers.netlify.app/designers/lincroft-signature</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://lincroft-village-jewelers.netlify.app/ring</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/earring</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/pendant</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/necklace</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/bracelet</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/silver-jewelry-with-24k-gold-plating</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/custom-jewelry</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/services</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <!-- About page hidden for now
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/about</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  -->
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/contact</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/designers</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/designers/heritage-collection</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/designers/lincroft-atelier</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/designers/lincroft-signature</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/ring</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/product/aurelia-solitaire-engagement-ring</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://lincroftjewelers.onrender.com/uploads/products/LVJ-RNG-001/media-01a2137e907b762594d225f60114e384.jpg</image:loc><image:title>Aurelia Solitaire Engagement Ring</image:title></image:image>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/product/seraphine-halo-engagement-ring</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1512163143273-bde0e3cc7407?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Seraphine Halo Engagement Ring</image:title></image:image>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/product/meridian-pave-wedding-band</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1518370265276-f22b706aeac8?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Meridian Pavé Wedding Band</image:title></image:image>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/product/corinne-eternity-band</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1529519195486-16945f0fb37f?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Corinne Eternity Band</image:title></image:image>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/product/vesper-emerald-cut-ring</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/luminous-round-stud-earrings</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/petite-classic-studs</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1586104195538-050b9f74f58e?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Vesper Emerald-Cut Ring</image:title></image:image>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/product/cascade-drop-earrings</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1588444650700-fd887f15a9e7?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Cascade Drop Earrings</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://lincroft-village-jewelers.netlify.app/product/luminous-round-stud-earrings</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1535632787350-4e68ef0ac584?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Luminous Round Stud Earrings</image:title></image:image>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/product/ondine-diamond-hoops</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1588444650733-d0767b753fc8?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Ondine Diamond Hoops</image:title></image:image>
   </url>
   <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/solene-circle-pendant</loc>
-    <lastmod>2026-09-01</lastmod>
+    <loc>https://lincroft-village-jewelers.netlify.app/product/petite-classic-studs</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1588891805983-fee12d508e31?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Petite Classic Studs</image:title></image:image>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/product/amara-heart-pendant</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Amara Heart Pendant</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://lincroft-village-jewelers.netlify.app/product/solene-circle-pendant</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1532039956299-1614b86a6d2f?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Solene Circle Pendant</image:title></image:image>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/product/celeste-solitaire-pendant</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/marchesa-diamond-pendant</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1589128784765-a69d61ed9c39?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Celeste Solitaire Pendant</image:title></image:image>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/product/riviera-tennis-necklace</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1588444837495-c6cfeb53f32d?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Riviera Tennis Necklace</image:title></image:image>
   </url>
   <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/isabeau-diamond-necklace</loc>
-    <lastmod>2026-09-01</lastmod>
+    <loc>https://lincroft-village-jewelers.netlify.app/product/marchesa-diamond-pendant</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/verona-graduated-necklace</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1671663906664-9586041c3aa1?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Marchesa Diamond Pendant</image:title></image:image>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/product/etoile-station-necklace</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1588444968576-f8fe92ce56fd?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Étoile Station Necklace</image:title></image:image>
   </url>
   <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/riviera-tennis-bracelet</loc>
-    <lastmod>2026-09-01</lastmod>
+    <loc>https://lincroft-village-jewelers.netlify.app/product/isabeau-diamond-necklace</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1589128777073-263566ae5e4d?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Isabeau Diamond Necklace</image:title></image:image>
   </url>
   <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/whitfield-tennis-bracelet</loc>
-    <lastmod>2026-09-01</lastmod>
+    <loc>https://lincroft-village-jewelers.netlify.app/product/verona-graduated-necklace</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1598560917505-59a3ad559071?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Verona Graduated Necklace</image:title></image:image>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/product/lune-bezel-bracelet</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1585711715631-1e6bf224f092?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Lune Bezel Bracelet</image:title></image:image>
   </url>
   <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/gilded-vine-ring</loc>
-    <lastmod>2026-09-01</lastmod>
+    <loc>https://lincroft-village-jewelers.netlify.app/product/riviera-tennis-bracelet</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1583484370773-c1af4e528d5e?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Riviera Tennis Bracelet</image:title></image:image>
   </url>
   <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/harbour-link-bracelet</loc>
-    <lastmod>2026-09-01</lastmod>
+    <loc>https://lincroft-village-jewelers.netlify.app/product/whitfield-tennis-bracelet</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/gilded-locket-pendant</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/gilded-cuff-bracelet</loc>
-    <lastmod>2026-09-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1610223515982-5bae48b7c2c2?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Whitfield Tennis Bracelet</image:title></image:image>
   </url>
   <url>
     <loc>https://lincroft-village-jewelers.netlify.app/product/gilded-leaf-earrings</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1585960622850-ed33c41d6418?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Gilded Leaf Earrings</image:title></image:image>
   </url>
   <url>
-    <loc>https://lincroft-village-jewelers.netlify.app/product/sample-solitaire</loc>
-    <lastmod>2026-09-01</lastmod>
+    <loc>https://lincroft-village-jewelers.netlify.app/product/harbour-link-bracelet</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1611107683227-e9060eccd846?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Harbour Link Bracelet</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://lincroft-village-jewelers.netlify.app/product/gilded-vine-ring</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1543294001-f7cd5d7fb516?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Gilded Vine Ring</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://lincroft-village-jewelers.netlify.app/product/gilded-locket-pendant</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1599475211349-f4c81b3216bc?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Gilded Locket Pendant</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://lincroft-village-jewelers.netlify.app/product/gilded-cuff-bracelet</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://images.unsplash.com/photo-1592317295760-5c1f677dfc78?w=2400&amp;q=90&amp;auto=format&amp;fit=crop&amp;sharp=20&amp;vib=15&amp;con=8&amp;bri=3</image:loc><image:title>Gilded Cuff Bracelet</image:title></image:image>
   </url>
 </urlset>

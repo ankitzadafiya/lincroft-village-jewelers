@@ -11,7 +11,7 @@ import { PageLoaderComponent } from './shared/components/page-loader/page-loader
     <a class="skip-link" href="#main">Skip to content</a>
     <app-page-loader />
     <p-toast />
-    <p-confirmdialog />
+    <p-confirmdialog header="Please confirm" />
     <router-outlet />
   `
 })

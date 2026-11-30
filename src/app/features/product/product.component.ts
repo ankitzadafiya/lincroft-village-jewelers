@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   Category,
@@ -28,6 +28,7 @@ import { ContactActionsComponent } from '../../shared/components/contact-actions
 import { ProductDescriptionComponent } from '../../shared/components/product-description/product-description.component';
 import { descriptionLabels, normalizeLabel, parseDescription } from '../../shared/components/product-description/description-parser';
 import { PricePipe } from '../../shared/pipes/price.pipe';
+import { ImgFallbackDirective } from '../../shared/directives/img-fallback.directive';
 
 /** Shown under each swatch and used to paint it. */
 const SWATCH: Record<MetalColor, string> = {
@@ -55,12 +56,13 @@ const PICKUP_TEXT =
     ProductGridComponent,
     ContactActionsComponent,
     ProductDescriptionComponent,
+    ImgFallbackDirective,
     PricePipe
   ],
   templateUrl: './product.component.html',
   styleUrl: './product.component.scss'
 })
-export class ProductComponent implements OnInit {
+export class ProductComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly productsApi = inject(ProductService);
   private readonly categoriesApi = inject(CategoryService);
@@ -218,7 +220,13 @@ export class ProductComponent implements OnInit {
     return metalColorLabel(color);
   }
 
+  ngOnDestroy(): void {
+    document.documentElement.style.removeProperty('--lvj-float-offset');
+  }
+
   ngOnInit(): void {
+    // Lift the floating WhatsApp / back-to-top buttons above the sticky bottom bar.
+    document.documentElement.style.setProperty('--lvj-float-offset', '72px');
     this.categoriesApi.list().subscribe({ next: list => this.categories.set(list), error: () => {} });
 
     this.route.paramMap.subscribe(params => {
@@ -314,7 +322,8 @@ export class ProductComponent implements OnInit {
       ringSize: this.ringSize(),
       customization: this.customize() ? this.customNote() : null,
       unitPrice: this.config.isPriceVisible(product) ? this.price() : null,
-      imageUrl: photo ? photo.thumbnailUrl || photo.url : null
+      // Full-size URL: thumbnails can be stale on the backend (see BACKEND doc §2.6).
+      imageUrl: photo ? photo.url : null
     });
     this.triedSubmit.set(false);
     this.toast.success('Added to your inquiry bag.');

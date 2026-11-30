@@ -2,6 +2,11 @@ import { HttpErrorResponse, HttpRequest, HttpResponse } from '@angular/common/ht
 import { Observable, of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { applyBulkChanges } from '../utils/bulk-price';
+import { SITE_MEDIA_BY_KEY } from '../catalog/site-media';
+import type { SiteMediaOverride } from '../models';
+
+/** Mock storage for Admin → Site images (in memory, resets on reload). */
+const siteMediaStore = new Map<string, SiteMediaOverride>();
 import {
   BulkUpdateRequest,
   BulkUpdateResult,
@@ -662,6 +667,26 @@ export function handleMockRequest(req: HttpRequest<unknown>): Observable<HttpRes
       pageSize: query.pageSize ?? 20,
       totalPages: Math.ceil(total / (query.pageSize ?? 20))
     });
+  }
+
+  // ── Site images (storefront photo/video overrides) ──
+  if (method === 'GET' && (path.endsWith('/admin/site-media') || path.endsWith('/site-media'))) {
+    return ok([...siteMediaStore.values()]);
+  }
+  const siteMediaKey = path.match(/\/admin\/site-media\/([^/]+)$/);
+  if (method === 'PUT' && siteMediaKey) {
+    const key = decodeURIComponent(siteMediaKey[1]);
+    const input = body as { url?: string; type?: 'image' | 'video'; mediaId?: string | null };
+    if (!SITE_MEDIA_BY_KEY[key]) return fail(404, 'Unknown site image slot.');
+    if (!input?.url) return fail(400, 'url is required.');
+    if (input.type !== SITE_MEDIA_BY_KEY[key].kind) return fail(400, `This slot needs a ${SITE_MEDIA_BY_KEY[key].kind}.`);
+    const saved = { key, url: input.url, type: input.type, mediaId: input.mediaId ?? null, updatedAt: new Date().toISOString(), updatedBy: 'admin@lincroftjewelers.com' };
+    siteMediaStore.set(key, saved);
+    return ok(saved);
+  }
+  if (method === 'DELETE' && siteMediaKey) {
+    siteMediaStore.delete(decodeURIComponent(siteMediaKey[1]));
+    return ok({ message: 'Reset to default' });
   }
 
   if (method === 'POST' && path.endsWith('/admin/products/bulk-update')) {

@@ -6,6 +6,7 @@ import {
   NgZone,
   OnDestroy,
   computed,
+  effect,
   inject,
   input,
   viewChildren
@@ -80,9 +81,46 @@ export class ShopTheLookComponent implements AfterViewInit, OnDestroy {
   };
   private readonly autoplayAllowed = this.canAutoplay();
 
+  private loader?: IntersectionObserver;
+
+  constructor() {
+    // A video that is already loaded picks up a new file (e.g. changed in Admin → Site images).
+    effect(() => {
+      const looks = this.looks();
+      for (const ref of this.videos()) {
+        const video = ref.nativeElement;
+        const want = looks[Number(video.dataset['i'])]?.video;
+        if (want) video.dataset['src'] = want;
+        if (video.dataset['loaded'] === '1' && want && video.getAttribute('src') !== want) video.src = want;
+      }
+    });
+  }
+
+  /** Attach the file only when the tile is about a screen away — nothing downloads before that. */
+  private attachSource(video: HTMLVideoElement): void {
+    if (video.dataset['loaded'] === '1' || !video.dataset['src']) return;
+    video.dataset['loaded'] = '1';
+    video.src = video.dataset['src'];
+  }
+
   ngAfterViewInit(): void {
-    if (typeof IntersectionObserver === 'undefined') return;
+    if (typeof IntersectionObserver === 'undefined') {
+      for (const ref of this.videos()) this.attachSource(ref.nativeElement);
+      return;
+    }
     this.zone.runOutsideAngular(() => {
+      this.loader = new IntersectionObserver(
+        entries => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            this.attachSource(entry.target as HTMLVideoElement);
+            this.loader?.unobserve(entry.target);
+          }
+        },
+        { rootMargin: '600px 0px' }
+      );
+      for (const ref of this.videos()) this.loader.observe(ref.nativeElement);
+
       this.observer = new IntersectionObserver(
         entries => {
           for (const entry of entries) {
@@ -106,11 +144,13 @@ export class ShopTheLookComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.observer?.disconnect();
+    this.loader?.disconnect();
     if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.onVisibility);
     for (const ref of this.videos()) ref.nativeElement.pause();
   }
 
   private play(video: HTMLVideoElement): void {
+    this.attachSource(video);
     if (video.preload !== 'auto') video.preload = 'auto';
     video.muted = true;
     void video.play().catch(() => undefined);

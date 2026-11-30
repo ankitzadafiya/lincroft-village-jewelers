@@ -1,12 +1,13 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { STORE_TOP_CATEGORIES } from '../../core/catalog/store-categories';
+import { SITE_MEDIA_BY_KEY } from '../../core/catalog/site-media';
 import { Category, ProductListItem } from '../../core/models';
 import { CategoryService } from '../../core/services/category.service';
 import { ProductService } from '../../core/services/product.service';
 import { SeoService } from '../../core/services/seo.service';
-import { DEMO_VIDEO, IMG } from '../../core/mock/image-catalog';
+import { SiteMediaService } from '../../core/services/site-media.service';
 import { CategoryMosaicComponent } from '../../shared/components/category-mosaic/category-mosaic.component';
 import { HeroTriptychComponent } from '../../shared/components/hero-triptych/hero-triptych.component';
 import { ServicesHelpComponent } from '../../shared/components/services-help/services-help.component';
@@ -47,99 +48,119 @@ export class HomeComponent implements OnInit {
   readonly bestLoading = signal(true);
   readonly arrivalsLoading = signal(true);
 
+  private readonly siteMedia = inject(SiteMediaService);
+
+  /**
+   * Video tile for a Site images slot. A custom upload replaces the default
+   * video + its phone version + poster; the thumbnail is its own slot.
+   */
+  private lookMedia(slot: string): Pick<LookTile, 'src' | 'srcSmall' | 'poster' | 'thumb'> {
+    const videoKey = `home.look.${slot}.video`;
+    const custom = this.siteMedia.isCustom(videoKey);
+    const def = SITE_MEDIA_BY_KEY[videoKey];
+    return {
+      src: this.siteMedia.url(videoKey),
+      srcSmall: custom ? undefined : def?.defaultUrlSmall,
+      poster: custom ? undefined : def?.defaultPoster,
+      thumb: this.siteMedia.url(`home.look.${slot}.thumb`)
+    };
+  }
+
   /** Video feature 1 — lab-grown bridal. */
-  readonly bridalTiles: LookTile[] = [
-    {
-      key: 'engagement',
-      kicker: 'Lab-grown',
-      title: 'Engagement rings',
-      cta: 'Shop lab-grown engagement rings',
-      path: '/ring',
-      queryParams: { subcategory: 'ring-lab-grown-engagement-ring' },
-      src: DEMO_VIDEO.ringOnHand.src,
-      srcSmall: DEMO_VIDEO.ringOnHand.srcSmall,
-      poster: DEMO_VIDEO.ringOnHand.poster,
-      thumb: '/images/jewelry/engagement-ring-side.webp',
-      thumbZoom: 1.25
-    },
-    {
-      key: 'bands',
-      kicker: 'Lab-grown',
-      title: 'Wedding bands',
-      cta: 'Shop lab-grown wedding bands',
-      path: '/ring',
-      queryParams: { subcategory: 'ring-lab-grown-wedding-band' },
-      src: DEMO_VIDEO.weddingBand.src,
-      thumb: '/images/jewelry/twist-band-side.webp',
-      thumbZoom: 1.25
-    }
-  ];
+  readonly bridalTiles = computed<LookTile[]>(() => {
+    this.siteMedia.overrides();
+    return [
+      {
+        key: 'engagement',
+        kicker: 'Lab-grown',
+        title: 'Engagement rings',
+        cta: 'Shop lab-grown engagement rings',
+        path: '/ring',
+        queryParams: { subcategory: 'ring-lab-grown-engagement-ring' },
+        ...this.lookMedia('engagement'),
+        thumbZoom: 1.25
+      },
+      {
+        key: 'bands',
+        kicker: 'Lab-grown',
+        title: 'Wedding bands',
+        cta: 'Shop lab-grown wedding bands',
+        path: '/ring',
+        queryParams: { subcategory: 'ring-lab-grown-wedding-band' },
+        ...this.lookMedia('bands'),
+        thumbZoom: 1.25
+      }
+    ];
+  });
 
   /** Video feature 2 — everyday + silver with 24k gold plating (mirrored layout). */
-  readonly everydayTiles: LookTile[] = [
-    {
-      key: 'everyday',
-      kicker: 'Everyday',
-      title: 'Everyday jewelry',
-      cta: 'Shop everyday jewelry',
-      path: '/shop',
-      src: DEMO_VIDEO.everydayRings.src,
-      srcSmall: DEMO_VIDEO.everydayRings.srcSmall,
-      thumb: IMG.catEarrings,
-      thumbZoom: 1.4,
-      focus: '60% 50%'
-    },
-    {
-      key: 'silver-gold',
-      kicker: 'Silver + 24k gold',
-      title: 'Gold-plated silver',
-      cta: 'Shop silver jewelry with 24k gold plating',
-      path: '/silver-jewelry-with-24k-gold-plating',
-      src: DEMO_VIDEO.goldBracelet.src,
-      srcSmall: DEMO_VIDEO.goldBracelet.srcSmall,
-      thumb: IMG.catSilver,
-      thumbZoom: 1.2
-    }
-  ];
+  readonly everydayTiles = computed<LookTile[]>(() => {
+    this.siteMedia.overrides();
+    return [
+      {
+        key: 'everyday',
+        kicker: 'Everyday',
+        title: 'Everyday jewelry',
+        cta: 'Shop everyday jewelry',
+        path: '/shop',
+        ...this.lookMedia('everyday'),
+        thumbZoom: 1.4,
+        focus: '60% 50%'
+      },
+      {
+        key: 'silver-gold',
+        kicker: 'Silver + 24k gold',
+        title: 'Gold-plated silver',
+        cta: 'Shop silver jewelry with 24k gold plating',
+        path: '/silver-jewelry-with-24k-gold-plating',
+        ...this.lookMedia('silver'),
+        thumbZoom: 1.2
+      }
+    ];
+  });
 
-  readonly occasionPicks = [
-    {
-      label: 'Lab-Grown tennis bracelet',
-      hint: 'Tennis bracelet',
-      alt: 'Lab-grown diamond tennis bracelet',
-      image: '/images/jewelry/tennis-bracelet.webp',
-      imagePosition: 'center',
-      route: '/bracelet',
-      subcategory: 'bracelet-lab-grown-diamond-tennis-bracelet'
-    },
-    {
-      label: 'Lab-Grown Diamond studs',
-      hint: 'Stud earrings',
-      alt: 'Lab-grown diamond stud earrings',
-      image: IMG.earring1,
-      imagePosition: 'center',
-      route: '/earring',
-      subcategory: 'earring-studs'
-    },
-    {
-      label: 'Lab-Grown Diamond Cross',
-      hint: 'Cross pendant',
-      alt: 'Lab-grown diamond cross pendant',
-      image: IMG.necklace3,
-      imagePosition: '50% 18%',
-      route: '/pendant',
-      subcategory: 'pendant-lab-grown-diamond-cross'
-    },
-    {
-      label: 'Lab-Grown Diamond Tennis Necklace',
-      hint: 'Tennis necklace',
-      alt: 'Lab-grown diamond tennis necklace',
-      image: IMG.necklace2,
-      imagePosition: 'center',
-      route: '/necklace',
-      subcategory: 'necklace-lab-grown-diamond-tennis-necklace'
-    }
-  ] as const;
+  readonly occasionPicks = computed(() => {
+    this.siteMedia.overrides();
+    return [
+      {
+        label: 'Lab-Grown tennis bracelet',
+        hint: 'Tennis bracelet',
+        alt: 'Lab-grown diamond tennis bracelet',
+        image: this.siteMedia.url('home.occasion.tennis-bracelet'),
+        imagePosition: 'center',
+        route: '/bracelet',
+        subcategory: 'bracelet-lab-grown-diamond-tennis-bracelet'
+      },
+      {
+        label: 'Lab-Grown Diamond studs',
+        hint: 'Stud earrings',
+        alt: 'Lab-grown diamond stud earrings',
+        image: this.siteMedia.url('home.occasion.studs'),
+        imagePosition: 'center',
+        route: '/earring',
+        subcategory: 'earring-studs'
+      },
+      {
+        label: 'Lab-Grown Diamond Cross',
+        hint: 'Cross pendant',
+        alt: 'Lab-grown diamond cross pendant',
+        image: this.siteMedia.url('home.occasion.cross'),
+        // the default photo needs a top crop; custom uploads are centred
+        imagePosition: this.siteMedia.isCustom('home.occasion.cross') ? 'center' : '50% 18%',
+        route: '/pendant',
+        subcategory: 'pendant-lab-grown-diamond-cross'
+      },
+      {
+        label: 'Lab-Grown Diamond Tennis Necklace',
+        hint: 'Tennis necklace',
+        alt: 'Lab-grown diamond tennis necklace',
+        image: this.siteMedia.url('home.occasion.tennis-necklace'),
+        imagePosition: 'center',
+        route: '/necklace',
+        subcategory: 'necklace-lab-grown-diamond-tennis-necklace'
+      }
+    ];
+  });
 
   ngOnInit(): void {
     this.seo.set({

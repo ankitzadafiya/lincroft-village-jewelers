@@ -164,11 +164,6 @@
 
 .rj-step {
   position: relative;
-
-  @include mq(lg) {
-    position: static; /* the step bar spans the whole <li> (title + description) */
-  }
-
   width: 100%;
   display: grid;
   grid-template-columns: 1fr;
@@ -181,6 +176,7 @@
   cursor: pointer;
 
   @include mq(lg) {
+    position: static; /* the step bar spans the whole <li> (title + description) */
     grid-template-columns: 2.4rem 1fr;
     align-items: baseline;
     gap: 0.4rem;

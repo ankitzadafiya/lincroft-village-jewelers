@@ -28,6 +28,7 @@ export class AdminLayoutComponent {
   private readonly allStudioNav: NavItem[] = [
     { path: '/admin/inquiries', label: 'Leads', icon: 'inbox', permission: 'inquiries' },
     { path: '/admin/content', label: 'Content', icon: 'file-text', permission: 'content.manage' },
+    { path: '/admin/site-images', label: 'Site images', icon: 'image', permission: 'content.manage' },
     { path: '/admin/settings', label: 'Pricing & Store', icon: 'settings', permission: 'settings' }
   ];
 

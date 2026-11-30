@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { SiteMediaService } from '../../core/services/site-media.service';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CustomerAuthService } from '../../core/services/customer-auth.service';
@@ -36,8 +37,12 @@ export class AccountComponent {
   readonly showLoginPassword = signal(false);
   readonly showRegisterPassword = signal(false);
   readonly showConfirmPassword = signal(false);
-  /** Store photo used on the sign-in visual panel. */
-  readonly heroImage = '/images/hero/hero-ring-on-hand.webp';
+  private readonly siteMedia = inject(SiteMediaService);
+  /** Store photo used on the sign-in visual panel (Admin → Site images). */
+  readonly heroImage = computed(() => {
+    this.siteMedia.overrides();
+    return this.siteMedia.url('account.side');
+  });
 
   readonly loginForm = this.fb.nonNullable.group({
     email: ['', [emailAddress]],

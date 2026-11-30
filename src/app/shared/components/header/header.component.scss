@@ -197,6 +197,28 @@
   opacity: 1;
 }
 
+/* Small phones: tighter bar so logo + 4 icons fit without overflowing */
+@media (max-width: 480px) {
+  .bar {
+    gap: 0.4rem;
+    min-height: 64px;
+  }
+
+  .compact .bar {
+    min-height: 58px;
+  }
+
+  .tools {
+    gap: 0;
+  }
+
+  .tools .icon-btn,
+  .left .icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+}
+
 /* Dropdowns are desktop-only; the drawer handles small screens. */
 @media (max-width: 1023px) {
   app-mega-menu {

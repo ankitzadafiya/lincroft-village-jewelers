@@ -2,6 +2,7 @@ import { Component, ElementRef, HostListener, OnInit, computed, inject, signal }
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { Category, ProductFilterFacets, ProductListItem, ProductListQuery } from '../../core/models';
+import { STORE_TOP_CATEGORIES } from '../../core/catalog/store-categories';
 import { CategoryService } from '../../core/services/category.service';
 import { ConfigurationService } from '../../core/services/configuration.service';
 import { ProductService } from '../../core/services/product.service';
@@ -157,15 +158,18 @@ export class CatalogComponent implements OnInit {
       this.categoriesApi.bySlug(category).subscribe({
         next: cat => {
           this.category.set(cat);
+          const def = STORE_TOP_CATEGORIES.find(c => c.slug === cat.slug);
           this.eyebrow.set('Collection');
-          this.title.set(cat.name);
+          // Plural heading ("Rings") + keyword-rich title for search results.
+          this.title.set(def?.navLabel || cat.name);
           this.description.set(
             cat.description || 'Chosen for our store. Browse, save, and ask us about any piece.'
           );
           this.seo.set({
-            title: `${cat.name} Jewelry`,
+            title: def?.seoTitle || `${cat.name} Jewelry in Lincroft, NJ`,
             description:
               cat.description ||
+              def?.seoDescription ||
               `Shop ${cat.name.toLowerCase()} jewelry at Lincroft Village Jewelers in Lincroft, NJ.`,
             path: `/${cat.slug}`,
             image: cat.imageUrl,

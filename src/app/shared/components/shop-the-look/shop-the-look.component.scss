@@ -244,10 +244,20 @@ h2 {
   }
 }
 
-/* Phones: stacked, slightly shorter tiles */
+/* Phones: stacked, square tiles + slimmer caption bar */
 @media (max-width: 767px) {
   .tile {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1 / 1;
+  }
+
+  .tile-bar {
+    gap: 0.7rem;
+    padding: 0.6rem 0.7rem 0.6rem 0.6rem;
+  }
+
+  .tile-go {
+    width: 38px;
+    height: 38px;
   }
 }
 

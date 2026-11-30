@@ -1,0 +1,104 @@
+<div class="admin-page si">
+  <header class="si-head">
+    <div>
+      <p class="eyebrow">Storefront</p>
+      <h1>Site images</h1>
+      <p class="si-lede">
+        Change the main photos and videos on the website. Upload a file, check the preview, then save.
+        “Use original” always brings back the built-in file.
+      </p>
+    </div>
+    <div class="si-count" aria-live="polite">
+      <strong>{{ customCount() }}</strong>
+      <span>of {{ total }} customised</span>
+    </div>
+  </header>
+
+  @if (loadError()) {
+    <p class="si-notice">
+      <app-icon name="info" [size]="16" [strokeWidth]="1.8" />
+      {{ loadError() }}
+    </p>
+  }
+
+  <nav class="si-tabs" aria-label="Sections">
+    <button type="button" [class.on]="filter() === 'all'" (click)="filter.set('all')">
+      All <em>{{ total }}</em>
+    </button>
+    @for (g of groups; track g.key) {
+      <button type="button" [class.on]="filter() === g.key" (click)="filter.set(g.key)">
+        {{ g.tab }} <em>{{ countFor(g.key) }}</em>
+      </button>
+    }
+  </nav>
+
+  @if (loading()) {
+    <p class="si-loading">Loading current images…</p>
+  }
+
+  @for (g of visibleGroups(); track g.key) {
+    <section class="si-group" [attr.aria-labelledby]="'g-' + g.key">
+      <header class="si-group-head">
+        <h2 [id]="'g-' + g.key">{{ g.title }}</h2>
+        <p>{{ g.description }}</p>
+      </header>
+
+      <div class="si-grid" [class.small]="g.key === 'diamonds'">
+        @for (slot of g.slots; track slot.key) {
+          <article class="si-card" [class.custom]="isCustom(slot)" [class.pending]="!!pending()[slot.key]">
+            <div class="si-media" [style.aspect-ratio]="slot.aspect" [class.white]="g.key === 'diamonds'">
+              @if (slot.kind === 'video') {
+                <video [src]="previewUrl(slot)" muted loop autoplay playsinline preload="metadata"></video>
+                <span class="si-kind"><app-icon name="video" [size]="12" [strokeWidth]="2" /> Video</span>
+              } @else {
+                <img [src]="previewUrl(slot)" [alt]="slot.label" loading="lazy" />
+              }
+
+              @if (pending()[slot.key]) {
+                <span class="si-badge new">New — not saved</span>
+              } @else if (isCustom(slot)) {
+                <span class="si-badge custom">Custom</span>
+              } @else {
+                <span class="si-badge">Original</span>
+              }
+
+              @if (progress()[slot.key] !== undefined) {
+                <div class="si-progress">
+                  <span [style.width.%]="progress()[slot.key]"></span>
+                  <em>Uploading {{ progress()[slot.key] }}%</em>
+                </div>
+              }
+            </div>
+
+            <div class="si-body">
+              <h3>{{ slot.label }}</h3>
+              <p class="si-where"><app-icon name="map-pin" [size]="12" [strokeWidth]="2" /> {{ slot.where }}</p>
+              <p class="si-tip">{{ slot.recommended }}</p>
+              @if (updatedAt(slot); as at) {
+                <p class="si-updated">Changed {{ at.slice(0, 10) }}</p>
+              }
+            </div>
+
+            <div class="si-actions">
+              @if (pending()[slot.key]) {
+                <button type="button" class="si-btn ghost" (click)="cancel(slot)" [disabled]="saving()[slot.key]">Cancel</button>
+                <button type="button" class="si-btn primary" (click)="save(slot)" [disabled]="saving()[slot.key]">
+                  {{ saving()[slot.key] ? 'Saving…' : 'Save' }}
+                </button>
+              } @else {
+                <label class="si-btn primary" [class.disabled]="progress()[slot.key] !== undefined">
+                  <input type="file" [accept]="accept(slot)" (change)="onFile(slot, $event)" [disabled]="progress()[slot.key] !== undefined" />
+                  <app-icon name="upload" [size]="14" [strokeWidth]="2" />
+                  {{ isCustom(slot) ? 'Replace' : 'Upload' }}
+                </label>
+                @if (isCustom(slot)) {
+                  <button type="button" class="si-btn ghost" (click)="reset(slot)" [disabled]="saving()[slot.key]">Use original</button>
+                }
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</div>

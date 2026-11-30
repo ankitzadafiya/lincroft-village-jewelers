@@ -3,6 +3,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { DOCUMENT } from '@angular/common';
 import { environment } from '../../../environments/environment';
 import { AppConfiguration } from '../models';
+import { SiteMediaService } from './site-media.service';
 
 export interface SeoOptions {
   title: string;
@@ -22,6 +23,7 @@ export class SeoService {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly doc = inject(DOCUMENT);
+  private readonly siteMedia = inject(SiteMediaService);
   private readonly jsonLdNodes = new Map<string, HTMLScriptElement>();
 
   readonly siteUrl = environment.siteUrl.replace(/\/$/, '');
@@ -33,7 +35,7 @@ export class SeoService {
       : `${options.title} | ${this.siteName}`;
     const description = this.clip(options.description, 160);
     const url = this.absoluteUrl(options.path ?? this.doc.defaultView?.location?.pathname ?? '/');
-    const image = this.absoluteUrl(options.image || `${this.siteUrl}/images/custom-ring-finished.jpg`);
+    const image = this.absoluteUrl(options.image || this.defaultShareImage());
     const type = options.type || 'website';
 
     this.title.setTitle(pageTitle);
@@ -95,8 +97,8 @@ export class SeoService {
       '@id': `${this.siteUrl}/#store`,
       name: config.storeName || this.siteName,
       url: this.siteUrl,
-      image: `${this.siteUrl}/images/custom-ring-finished.jpg`,
-      logo: `${this.siteUrl}/images/custom-ring-finished.jpg`,
+      image: this.absoluteUrl(this.defaultShareImage()),
+      logo: this.absoluteUrl(this.defaultShareImage()),
       description: config.tagline || undefined,
       telephone: config.phone || undefined,
       email: config.email || undefined,
@@ -126,6 +128,11 @@ export class SeoService {
       '@context': 'https://schema.org',
       '@graph': [this.stripUndefined(jewelryStore), this.stripUndefined(website)]
     });
+  }
+
+  /** Link-preview photo — replaceable from Admin → Site images. */
+  private defaultShareImage(): string {
+    return this.siteMedia.url('seo.share') || '/images/custom-ring-finished.jpg';
   }
 
   absoluteUrl(pathOrUrl: string): string {

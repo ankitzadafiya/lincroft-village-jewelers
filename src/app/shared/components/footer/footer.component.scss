@@ -421,6 +421,10 @@
 }
 
 @media (max-width: 640px) {
+  .map {
+    min-height: 190px;
+  }
+
   .legal {
     padding-right: 0;
     padding-bottom: 5.5rem; /* clear the floating buttons on phones */

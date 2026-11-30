@@ -1,6 +1,7 @@
 import { Component, ElementRef, HostListener, NgZone, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ImgFallbackDirective } from '../../directives/img-fallback.directive';
 import { debounceTime, distinctUntilChanged, filter } from 'rxjs';
 import { STORE_TOP_CATEGORIES } from '../../../core/catalog/store-categories';
 import { Category, ProductListItem } from '../../../core/models';
@@ -24,7 +25,7 @@ interface NavItem {
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive, ReactiveFormsModule, LogoComponent, MegaMenuComponent, AppIconComponent],
+  imports: [RouterLink, RouterLinkActive, ReactiveFormsModule, LogoComponent, MegaMenuComponent, AppIconComponent, ImgFallbackDirective],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss'
 })

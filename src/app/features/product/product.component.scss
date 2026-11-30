@@ -69,10 +69,14 @@
   mix-blend-mode: multiply; /* white studio backgrounds blend into the panel */
 }
 
-.gallery-col ::ng-deep .gallery {
-  grid-template-columns: 76px minmax(0, 560px);
-  justify-content: center;
-  gap: 1rem;
+/* Desktop only: thumbnails on the left. Phones use the gallery's own
+   stacked layout (big photo first, thumbnails in a row below). */
+@media (min-width: 768px) {
+  .gallery-col ::ng-deep .gallery {
+    grid-template-columns: 76px minmax(0, 560px);
+    justify-content: center;
+    gap: 1rem;
+  }
 }
 
 .gallery-col ::ng-deep .thumbs button {
@@ -588,5 +592,50 @@ h1 {
 }
 
 @media (max-width: 700px) {
-  .sticky-meta strong { max-width: 18ch; }
+  .sticky-bar { padding: 0.55rem 0; }
+
+  .sticky-meta {
+    gap: 0.6rem;
+
+    img {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+    }
+
+    strong {
+      max-width: 16ch;
+      font-size: 0.95rem;
+    }
+
+    span { font-size: 0.8rem; }
+  }
+
+  .btn-primary.sm {
+    min-height: 42px;
+    padding: 0.6rem 1rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* options: a little tighter */
+  .opts { gap: 1.15rem; }
+
+  .swatch {
+    width: 42px;
+    height: 42px;
+
+    span { width: 32px; height: 32px; }
+  }
+
+  .chip { height: 40px; }
+
+  .chips.sizes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.4rem;
+
+    .chip { min-width: 0; padding: 0; }
+    .chip.wide { grid-column: span 2; }
+  }
 }

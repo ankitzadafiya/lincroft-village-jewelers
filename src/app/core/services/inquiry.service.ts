@@ -44,9 +44,10 @@ export class InquiryService {
     let imageUrl: string | null = choice.imageUrl ?? null;
     if (!imageUrl && 'images' in product && product.images) {
       const images = product.images;
-      imageUrl = images.find(i => i.isPrimary)?.thumbnailUrl ?? images[0]?.url ?? null;
+      // Full-size URLs: the backend can leave thumbnails pointing at a stale staging path.
+      imageUrl = images.find(i => i.isPrimary)?.url ?? images[0]?.url ?? null;
     } else if (!imageUrl && 'primaryImage' in product) {
-      imageUrl = product.primaryImage?.thumbnailUrl ?? product.primaryImage?.url ?? null;
+      imageUrl = product.primaryImage?.url ?? null;
     }
     const candidate: InquiryItem = {
       productId: product.id,

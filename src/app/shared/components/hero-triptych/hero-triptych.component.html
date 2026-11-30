@@ -3,7 +3,7 @@
 
   <div class="track">
     @for (panel of panels(); track panel.key; let i = $index) {
-      <a class="panel" [routerLink]="panel.path" [queryParams]="panel.queryParams" [attr.aria-label]="panel.eyebrow + ': ' + panel.title + ' ' + panel.accent + ', shop now'">
+      <a class="panel" [routerLink]="panel.path" [queryParams]="panel.queryParams">
         <div class="media">
           <img
             [src]="panel.image"
@@ -21,12 +21,13 @@
           <span class="rest-label">{{ panel.label }}</span>
         </span>
 
-        <span class="copy" aria-hidden="true">
+        <!-- link name = this visible copy (eyebrow, title, "Shop now") -->
+        <span class="copy">
           <span class="eyebrow-line">{{ panel.eyebrow }}</span>
           <span class="title">{{ panel.title }} {{ panel.accent }}</span>
           <span class="cta">
             Shop now
-            <app-icon name="arrow-right" [size]="16" [strokeWidth]="1.5"></app-icon>
+            <app-icon name="arrow-right" [size]="16" [strokeWidth]="1.5" aria-hidden="true"></app-icon>
           </span>
         </span>
       </a>

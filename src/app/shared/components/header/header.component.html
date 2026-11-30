@@ -172,7 +172,7 @@
         @for (item of results(); track item.id) {
           <a [routerLink]="['/product', item.slug]" (click)="searchOpen.set(false)">
             @if (item.primaryImage) {
-              <img [src]="item.primaryImage.thumbnailUrl" [alt]="item.name" />
+              <img [src]="item.primaryImage.thumbnailUrl || item.primaryImage.url" [appImgFallback]="item.primaryImage.url" [alt]="item.name" />
             }
             <span>
               <strong>{{ item.name }}</strong>

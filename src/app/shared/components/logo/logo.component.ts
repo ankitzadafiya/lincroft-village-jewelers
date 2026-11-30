@@ -15,7 +15,8 @@ import { RouterLink } from '@angular/router';
       [class.compact]="compact()"
       [class.left]="align() === 'left'"
       [class.light]="tone() === 'light'"
-      aria-label="Lincroft Village Jewelers home">
+      aria-label="Lincroft Village Jewelers"
+      title="Lincroft Village Jewelers — home">
       <span class="wordmark" aria-hidden="true">
         <span class="name">Lincroft</span>
         <span class="sub" aria-hidden="true">

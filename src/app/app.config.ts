@@ -4,7 +4,7 @@ import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from 
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { providePrimeNG } from 'primeng/config';
-import { firstValueFrom, forkJoin } from 'rxjs';
+import { catchError, firstValueFrom, forkJoin, of, race, shareReplay, timer } from 'rxjs';
 import { routes } from './app.routes';
 import { apiHeadersInterceptor } from './core/interceptors/api-headers.interceptor';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
@@ -14,8 +14,12 @@ import { mockApiInterceptor } from './core/interceptors/mock-api.interceptor';
 import { AuthService } from './core/services/auth.service';
 import { ConfigurationService } from './core/services/configuration.service';
 import { CustomerAuthService } from './core/services/customer-auth.service';
+import { SiteMediaService } from './core/services/site-media.service';
 import { ThemeService } from './core/services/theme.service';
 import { LincroftPreset } from './core/theme/lincroft.preset';
+
+/** Longest the app waits for the API before showing the page. */
+const STARTUP_WAIT_MS = 3000;
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -47,11 +51,19 @@ export const appConfig: ApplicationConfig = {
       const config = inject(ConfigurationService);
       const auth = inject(AuthService);
       const customer = inject(CustomerAuthService);
-      return firstValueFrom(forkJoin({
-        config: config.load(),
+      const siteMedia = inject(SiteMediaService);
+      // Never block the first paint on the API (Render can be slow to wake up or down):
+      // start everything, wait at most STARTUP_WAIT_MS, then render. Late responses
+      // still land in their signals and the page updates itself.
+      const startup$ = forkJoin({
+        config: config.load().pipe(catchError(() => of(null))),
         auth: auth.restore(),
-        customer: customer.restore()
-      }));
+        customer: customer.restore(),
+        // custom storefront photos/videos (falls back to defaults on error)
+        siteMedia: siteMedia.load()
+      }).pipe(shareReplay(1));
+      startup$.subscribe();
+      return firstValueFrom(race(startup$, timer(STARTUP_WAIT_MS)), { defaultValue: null });
     })
   ]
 };

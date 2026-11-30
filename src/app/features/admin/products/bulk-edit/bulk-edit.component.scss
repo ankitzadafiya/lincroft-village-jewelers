@@ -19,13 +19,53 @@
   }
 }
 
+/* Desktop: two independently scrolling columns. Phones: one stacked column
+   that scrolls as a whole (no height limits, so nothing overlaps). */
 .be-settings,
 .be-preview {
-  min-height: 0;
-
   @media (min-width: 960px) {
+    min-height: 0;
     overflow: auto;
     padding-right: 0.3rem;
+  }
+}
+
+@media (max-width: 959px) {
+  .be {
+    align-content: start;
+  }
+
+  .be-empty {
+    min-height: 140px;
+  }
+}
+
+@media (max-width: 520px) {
+  .be-card {
+    padding: 0.85rem 0.85rem 0.95rem;
+  }
+
+  .be-seg button {
+    padding: 0 0.6rem;
+    font-size: 0.78rem;
+  }
+
+  .be-stats strong {
+    font-size: 1.15rem;
+  }
+
+  .be-footer {
+    gap: 0.6rem;
+  }
+
+  .be-foot-note {
+    display: none;
+  }
+
+  .be-actions {
+    width: 100%;
+
+    .btn { flex: 1; }
   }
 }
 

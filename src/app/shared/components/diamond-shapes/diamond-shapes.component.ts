@@ -4,6 +4,7 @@ import { DialogModule } from 'primeng/dialog';
 import { PrimeTemplate } from 'primeng/api';
 import { DiamondSelection } from '../../../core/models';
 import { InquiryService } from '../../../core/services/inquiry.service';
+import { SiteMediaService } from '../../../core/services/site-media.service';
 import { AppIconComponent } from '../../icons/lvj-icons';
 
 export type DiamondShapeKey =
@@ -51,6 +52,7 @@ const COMBOS: DiamondCombo[] = CLARITIES.flatMap(clarity => COLORS.map(color => 
 })
 export class DiamondShapesComponent {
   readonly inquiry = inject(InquiryService);
+  private readonly siteMedia = inject(SiteMediaService);
 
   readonly shapes = SHAPES;
   readonly carats = CARATS;
@@ -99,12 +101,16 @@ export class DiamondShapesComponent {
     return this.inquiry.hasDiamond(this.toSelection(shape.name, this.activeCarat(), combo));
   }
 
+  /** Big photo — replaceable from Admin → Site images. */
   cardImg(key: DiamondShapeKey): string {
-    return `/images/diamond-shapes/${key}-card.jpg`;
+    return this.siteMedia.url(`home.diamond.${key}`) || `/images/diamond-shapes/${key}-card.jpg`;
   }
 
+  /** Small thumbnail: the tight built-in crop, or the custom upload when there is one. */
   iconImg(key: DiamondShapeKey): string {
-    return `/images/diamond-shapes/${key}-icon.jpg`;
+    return this.siteMedia.isCustom(`home.diamond.${key}`)
+      ? this.siteMedia.url(`home.diamond.${key}`)
+      : `/images/diamond-shapes/${key}-icon.jpg`;
   }
 
   formatCarat(carat: number): string {

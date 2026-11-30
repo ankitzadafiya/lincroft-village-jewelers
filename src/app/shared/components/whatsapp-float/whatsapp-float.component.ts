@@ -15,10 +15,12 @@ import { AppIconComponent } from '../../icons/lvj-icons';
     .wa {
       position: fixed;
       right: 1.15rem;
-      bottom: 1.15rem;
+      /* --lvj-float-offset: set by pages with a bottom bar (product page) */
+      bottom: calc(1.15rem + var(--lvj-float-offset, 0px));
       z-index: 60;
       width: 54px;
       height: 54px;
+      transition: bottom 0.3s ease;
       border-radius: 999px;
       background: #25d366;
       color: #fff;
@@ -26,6 +28,14 @@ import { AppIconComponent } from '../../icons/lvj-icons';
       place-items: center;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
       transition: transform 0.3s var(--lvj-ease), box-shadow 0.3s ease;
+    }
+    @media (max-width: 640px) {
+      .wa {
+        right: 0.85rem;
+        bottom: calc(0.85rem + var(--lvj-float-offset, 0px));
+        width: 48px;
+        height: 48px;
+      }
     }
     .wa:hover {
       transform: translateY(-3px) scale(1.04);

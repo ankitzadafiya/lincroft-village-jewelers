@@ -34,7 +34,7 @@
   lede="Engagement rings and wedding bands in lab-grown diamonds. See them in real light, then try them on in Lincroft."
   allLink="/ring"
   allLabel="Explore all rings"
-  [tiles]="bridalTiles" />
+  [tiles]="bridalTiles()" />
 
 <app-shop-the-look
   key="everyday"
@@ -44,7 +44,7 @@
   allLink="/shop"
   allLabel="Explore all jewelry"
   [reverse]="true"
-  [tiles]="everydayTiles" />
+  [tiles]="everydayTiles()" />
 
 <!-- "Signature collections" editorial banners — removed for now, kept for reference.
 <section class="editorial" aria-labelledby="edit-title">
@@ -139,7 +139,7 @@
       <h2 id="occ-title">Jewelry for every moment, every day</h2>
     </header>
     <div class="occ-grid" appReveal="up" [appRevealStagger]="true">
-      @for (item of occasionPicks; track item.subcategory) {
+      @for (item of occasionPicks(); track item.subcategory) {
         <a class="occ-card" [routerLink]="item.route" [queryParams]="{ subcategory: item.subcategory }">
           <div class="occ-media">
             <img

@@ -27,6 +27,7 @@ export const routes: Routes = [
           { path: 'designers', canActivate: [permissionGuard('designers.manage')], loadComponent: () => import('./features/admin/designers/designers.component').then(m => m.AdminDesignersComponent) },
           { path: 'import', canActivate: [permissionGuard('import')], loadComponent: () => import('./features/admin/import/import.component').then(m => m.ImportComponent) },
           { path: 'inquiries', canActivate: [permissionGuard('inquiries')], loadComponent: () => import('./features/admin/inquiries/inquiries.component').then(m => m.AdminInquiriesComponent) },
+          { path: 'site-images', canActivate: [permissionGuard('content.manage')], loadComponent: () => import('./features/admin/site-images/site-images.component').then(m => m.AdminSiteImagesComponent) },
           { path: 'content', canActivate: [permissionGuard('content.manage')], loadComponent: () => import('./features/admin/content/content.component').then(m => m.AdminContentComponent) },
           { path: 'users', canActivate: [adminUsersGuard], loadComponent: () => import('./features/admin/users/users.component').then(m => m.AdminUsersComponent) },
           { path: 'settings', canActivate: [permissionGuard('settings')], loadComponent: () => import('./features/admin/settings/settings.component').then(m => m.AdminSettingsComponent) }

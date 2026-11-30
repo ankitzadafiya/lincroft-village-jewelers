@@ -990,6 +990,31 @@ input[type='checkbox']:checked:hover {
   padding: 1.15rem 1.25rem 1.35rem !important;
 }
 
+/* Text for screen readers / search engines only (headings for structure) */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Admin tables on phones: scroll sideways instead of crushing columns */
+@media (max-width: 760px) {
+  .admin-page .p-datatable {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-page .p-datatable-table {
+    min-width: 640px;
+  }
+}
+
 .diamond-modal.p-dialog,
 .bulk-modal.p-dialog {
   display: flex;

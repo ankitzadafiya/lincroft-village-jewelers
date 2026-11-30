@@ -13,6 +13,7 @@
             <img
               class="thumb-img"
               [src]="item.media.thumbnailUrl || item.media.url"
+              [appImgFallback]="item.media.url"
               [alt]="item.media.alt || 'Video'" />
             <span class="play-badge" aria-hidden="true">
               <i class="pi pi-play"></i>
@@ -21,6 +22,7 @@
             <img
               class="thumb-img"
               [src]="item.media.thumbnailUrl || item.media.url"
+              [appImgFallback]="item.media.url"
               [alt]="item.media.alt || ''" />
           }
         </button>
@@ -136,7 +138,7 @@
               [class.on]="activeIndex() === i"
               [attr.aria-label]="thumbLabel(item)"
               (click)="select(i)">
-              <img [src]="item.media.thumbnailUrl || item.media.url" [alt]="" />
+              <img [src]="item.media.thumbnailUrl || item.media.url" [appImgFallback]="item.media.url" [alt]="" />
               @if (item.kind === 'video') {
                 <span class="lb-play" aria-hidden="true"><i class="pi pi-play"></i></span>
               }

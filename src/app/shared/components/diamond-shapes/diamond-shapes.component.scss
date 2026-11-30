@@ -82,10 +82,19 @@ img[data-shape='asscher'] { --fit: 0.76; }
 
 .ds-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.1rem 0.7rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem 0.4rem;
+
+  /* phones: 3 per row, the 10th shape sits in the middle of the last row */
+  > :last-child:nth-child(3n + 1) {
+    grid-column: 2;
+  }
 
   @include mq(md) {
+    > :last-child:nth-child(3n + 1) {
+      grid-column: auto;
+    }
+
     grid-template-columns: repeat(5, 1fr);
     gap: 0.9rem 0.9rem;
   }
@@ -154,9 +163,37 @@ img[data-shape='asscher'] { --fit: 0.76; }
   transform: translateY(-4px);
   transition: opacity 0.3s ease, transform 0.3s var(--lvj-ease);
 
+  /* hover-only hint; touch screens tap the shape directly */
   @media (hover: none) {
-    opacity: 0.8;
-    transform: none;
+    display: none;
+  }
+}
+
+/* Phones: tighter panel, smaller heading and circles */
+@media (max-width: 640px) {
+  .ds-panel {
+    padding: 1.6rem 0.75rem 1.4rem;
+
+    &::after { inset: 6px; }
+  }
+
+  .ds-head {
+    margin-bottom: 1.1rem;
+    padding: 0 0.5rem;
+  }
+
+  .ds-sub {
+    font-size: 0.8rem;
+  }
+
+  .ds-media {
+    width: 82%;
+    margin-bottom: 0.15rem;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+  }
+
+  .ds-name {
+    font-size: 0.74rem;
   }
 }
 
@@ -574,5 +611,28 @@ img[data-shape='asscher'] { --fit: 0.76; }
 
   .dm-footer-grid {
     justify-content: flex-start;
+  }
+
+  /* stacked layout: keep the hero photo a sensible size */
+  .dm-hero {
+    min-height: 0;
+    height: auto;
+  }
+
+  .dm-hero img {
+    max-height: 240px;
+    padding: 6%;
+  }
+}
+
+@media (max-width: 640px) {
+  .dm-combo {
+    gap: 0.5rem;
+    padding: 0.6rem 0.6rem;
+  }
+
+  .dm-combo-icon {
+    width: 32px;
+    height: 32px;
   }
 }

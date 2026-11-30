@@ -19,14 +19,14 @@
             #vid
             class="tile-video"
             [attr.data-i]="i"
-            [src]="look.video"
+            [attr.data-src]="look.video"
             [attr.poster]="look.poster || null"
             [style.object-position]="look.focus || null"
             muted
             loop
             playsinline
             disablepictureinpicture
-            preload="metadata"
+            preload="none"
             aria-hidden="true"
             tabindex="-1"></video>
           <span class="tile-shade" aria-hidden="true"></span>

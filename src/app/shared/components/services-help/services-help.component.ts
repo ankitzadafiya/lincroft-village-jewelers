@@ -113,12 +113,11 @@ const FALLBACK: HelpItem[] = [
 
         <!-- Steps -->
         <div class="copy">
-          <div class="list" role="list">
+          <div class="list">
             @for (item of items(); track item.id; let i = $index) {
               <button
                 type="button"
                 class="row"
-                role="listitem"
                 [class.open]="active() === i"
                 [attr.aria-expanded]="active() === i"
                 (mouseenter)="hoverSelect(i)"

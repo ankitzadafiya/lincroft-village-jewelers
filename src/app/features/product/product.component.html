@@ -194,7 +194,7 @@
       <div class="sticky-inner container">
         <div class="sticky-meta">
           @if (gallery()[0]; as img) {
-            <img [src]="img.thumbnailUrl || img.url" [alt]="p.name" />
+            <img [src]="img.thumbnailUrl || img.url" [appImgFallback]="img.url" [alt]="p.name" />
           }
           <div>
             <strong>{{ p.name }}</strong>

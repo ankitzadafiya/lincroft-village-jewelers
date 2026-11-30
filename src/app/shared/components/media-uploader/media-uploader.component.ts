@@ -4,10 +4,11 @@ import { MediaService } from '../../../core/services/media.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { environment } from '../../../../environments/environment';
 import { AppIconComponent } from '../../icons/lvj-icons';
+import { ImgFallbackDirective } from '../../directives/img-fallback.directive';
 
 @Component({
   selector: 'app-media-uploader',
-  imports: [AppIconComponent],
+  imports: [AppIconComponent, ImgFallbackDirective],
   template: `
     <div class="uploader">
       <div class="head">
@@ -28,7 +29,7 @@ import { AppIconComponent } from '../../icons/lvj-icons';
         @for (item of items(); track item.id; let i = $index) {
           <figure class="tile" [class.primary]="item.isPrimary">
             @if (kind() === 'image') {
-              <img [src]="item.thumbnailUrl || item.url" [alt]="item.alt || 'Product image'" />
+              <img [src]="item.thumbnailUrl || item.url" [appImgFallback]="item.url" [alt]="item.alt || 'Product image'" />
             } @else {
               <video [src]="item.url" muted></video>
             }

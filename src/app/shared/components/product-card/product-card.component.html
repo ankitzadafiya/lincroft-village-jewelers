@@ -5,6 +5,7 @@
         <img
           class="img primary"
           [src]="primarySrc()"
+          [appImgFallback]="product().primaryImage?.url"
           [alt]="product().primaryImage?.alt || product().name"
           width="600"
           height="720"
@@ -14,6 +15,7 @@
           <img
             class="img alt"
             [src]="hover"
+            [appImgFallback]="product().hoverImage?.url"
             [alt]="product().hoverImage?.alt || product().name"
             width="600"
             height="720"

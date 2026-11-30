@@ -15,7 +15,8 @@ import { AppIconComponent } from '../../icons/lvj-icons';
     .top {
       position: fixed;
       right: 1.25rem;
-      bottom: 5.4rem;
+      /* --lvj-float-offset: set by pages with a bottom bar (product page) */
+      bottom: calc(5.4rem + var(--lvj-float-offset, 0px));
       z-index: 55;
       width: 44px;
       height: 44px;

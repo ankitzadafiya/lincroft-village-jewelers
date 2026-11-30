@@ -36,10 +36,11 @@ import { SeoService } from '../../core/services/seo.service';
 })
 export class DesignersComponent implements OnInit {
   private readonly categories = inject(CategoryService);
+  private readonly seo = inject(SeoService);
   readonly designers = signal<Designer[]>([]);
 
   ngOnInit(): void {
-    inject(SeoService).set({
+    this.seo.set({
       title: 'Jewelry Designers & Houses',
       description: 'Browse designer collections stocked at Lincroft Village Jewelers in Lincroft, New Jersey.',
       path: '/designers'

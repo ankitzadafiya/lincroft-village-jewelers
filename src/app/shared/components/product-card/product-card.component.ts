@@ -7,6 +7,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { FavoriteButtonComponent } from '../favorite-button/favorite-button.component';
 import { AppIconComponent } from '../../icons/lvj-icons';
 import { PricePipe } from '../../pipes/price.pipe';
+import { ImgFallbackDirective } from '../../directives/img-fallback.directive';
 
 interface CardBadge {
   label: string;
@@ -21,7 +22,7 @@ interface CardBadge {
  */
 @Component({
   selector: 'app-product-card',
-  imports: [RouterLink, FavoriteButtonComponent, AppIconComponent, PricePipe],
+  imports: [RouterLink, FavoriteButtonComponent, AppIconComponent, PricePipe, ImgFallbackDirective],
   templateUrl: './product-card.component.html',
   styleUrl: './product-card.component.scss'
 })

@@ -1,6 +1,7 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Category } from '../../../core/models';
+import { SiteMediaService } from '../../../core/services/site-media.service';
 import { AppIconComponent } from '../../icons/lvj-icons';
 
 interface TriptychPanelDef {
@@ -76,12 +77,16 @@ export class HeroTriptychComponent {
     }
   ];
 
+  private readonly siteMedia = inject(SiteMediaService);
+
   readonly panels = computed<TriptychPanel[]>(() => {
     const list = this.categories();
+    this.siteMedia.overrides(); // re-run when Admin → Site images changes a photo
     return this.defs.map(def => {
       const cat = list.find(c => c.slug === def.slug && !c.parentId);
       return {
         ...def,
+        image: this.siteMedia.url(`home.hero.${def.key}`) || def.image,
         alt: `${def.label}, ${cat?.name ? cat.name + ' collection, ' : ''}Lincroft Village Jewelers`,
         path: '/' + def.slug,
         queryParams: def.subcategory ? { subcategory: def.subcategory } : null

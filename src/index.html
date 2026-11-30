@@ -25,6 +25,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://lincroftjewelers.onrender.com" crossorigin>
+  <link rel="preconnect" href="https://i.etsystatic.com">
+  <!-- First hero photo = largest thing on screen; fetch it while the app code loads -->
+  <link rel="preload" as="image" href="/images/hero/hero-ring-on-hand.webp" type="image/webp" fetchpriority="high">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     (function () {
@@ -34,6 +37,15 @@
   </script>
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <!-- Shown instantly while the app starts; Angular replaces it. -->
+    <div style="min-height:100vh;display:grid;place-items:center;background:#f7fafc;font-family:Georgia,'Times New Roman',serif;color:#0a1d3a;text-align:center">
+      <div>
+        <div style="font-size:30px;letter-spacing:.32em;margin-right:-.32em">LINCROFT</div>
+        <div style="margin-top:6px;font-family:Arial,sans-serif;font-size:10px;letter-spacing:.42em;margin-right:-.42em;color:#53637a">VILLAGE JEWELERS</div>
+        <noscript><p style="margin-top:24px;font-family:Arial,sans-serif;font-size:14px">Please enable JavaScript to browse our jewelry and contact the store.</p></noscript>
+      </div>
+    </div>
+  </app-root>
 </body>
 </html>

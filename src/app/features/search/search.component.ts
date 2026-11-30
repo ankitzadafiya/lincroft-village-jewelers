@@ -53,8 +53,10 @@ export class SearchPageComponent implements OnInit {
   readonly total = signal(0);
   readonly loading = signal(false);
 
+  private readonly seo = inject(SeoService);
+
   ngOnInit(): void {
-    inject(SeoService).set({
+    this.seo.set({
       title: 'Search',
       description: 'Search the Lincroft Village Jewelers collection by name, SKU, or specification.',
       path: '/search',
