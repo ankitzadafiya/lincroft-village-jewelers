@@ -1,0 +1,128 @@
+<div class="admin-page gal">
+  <header class="gal-head">
+    <div>
+      <p class="eyebrow">Storefront</p>
+      <h1>Store gallery</h1>
+      <p class="gal-lede">
+        Photos in the homepage <strong>“Moments from our store”</strong> section, just above “Shop for occasions”:
+        the showroom, happy customers and events. They glide across the page automatically.
+      </p>
+    </div>
+    <div class="gal-actions">
+      <span class="gal-count" aria-live="polite"><strong>{{ visibleCount() }}</strong> shown on the site</span>
+      <label class="btn" [class.disabled]="unsupported()">
+        <app-icon name="upload" [size]="16" [strokeWidth]="1.8" />
+        Upload photos
+        <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden [disabled]="unsupported()" (change)="onFiles($event)" />
+      </label>
+    </div>
+  </header>
+
+  <p class="gal-tip">
+    <app-icon name="info" [size]="15" [strokeWidth]="1.8" />
+    Tip: photos of real moments work best — at least 1200 px on the long side, JPG or WebP. Portrait and landscape both look good.
+    Only share customer photos you have permission to use.
+  </p>
+
+  @if (unsupported()) {
+    <p class="gal-notice">
+      <app-icon name="info" [size]="16" [strokeWidth]="1.8" />
+      The server does not support the store gallery yet. The homepage is showing the built-in photos below.
+      Uploading and editing will work once the backend update is live.
+    </p>
+  }
+  @if (loadError()) {
+    <p class="gal-notice">{{ loadError() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="gal-muted">Loading the gallery…</p>
+  } @else if (unsupported() || (!photos().length && !uploads().length)) {
+    <!-- Nothing saved yet: the site shows the built-in photos -->
+    <section class="gal-builtin">
+      <div class="gal-builtin-head">
+        <div>
+          <h2>Built-in photos ({{ builtIn.length }})</h2>
+          <p class="gal-muted">The homepage shows these until you add your own photos.</p>
+        </div>
+        @if (!unsupported()) {
+          <button type="button" class="btn btn-ghost" [disabled]="importing()" (click)="importBuiltIn()">
+            {{ importing() ? 'Adding…' : 'Edit these photos' }}
+          </button>
+        }
+      </div>
+      @if (!unsupported()) {
+        <p class="gal-muted small">
+          “Edit these photos” adds them to your list, so you can change captions, hide, reorder or delete each one.
+          If you upload your own photos instead, only your photos are shown.
+        </p>
+      }
+      <ul class="gal-grid">
+        @for (p of builtIn; track p.name) {
+          <li class="gal-card readonly">
+            <div class="gal-img"><img [src]="p.card" [alt]="p.alt" loading="lazy" /></div>
+            <p class="gal-cap-static">{{ p.caption }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (!loading() && !unsupported() && (photos().length || uploads().length)) {
+    <ul class="gal-grid">
+      @for (u of uploads(); track u.id) {
+        <li class="gal-card uploading" aria-live="polite">
+          <div class="gal-img">
+            <span class="gal-progress"><span [style.width.%]="u.progress"></span></span>
+            <span class="gal-up-label">Uploading {{ u.progress }}%</span>
+          </div>
+          <p class="gal-cap-static">{{ u.name }}</p>
+        </li>
+      }
+
+      @for (row of photos(); track row.id; let i = $index, first = $first, last = $last) {
+        <li class="gal-card" [class.hidden-photo]="!row.active" [class.busy]="isBusy(row)">
+          <div class="gal-img">
+            <img [src]="thumb(row)" [alt]="row.alt || row.caption || 'Gallery photo'" loading="lazy" />
+            <span class="gal-pos">{{ i + 1 }}</span>
+            @if (!row.active) {
+              <span class="gal-badge">Hidden</span>
+            }
+          </div>
+
+          <label class="gal-cap">
+            <span class="sr-only">Caption</span>
+            <input
+              type="text"
+              [value]="captionOf(row)"
+              [attr.maxlength]="maxCaption"
+              placeholder="Add a caption (optional)"
+              (input)="onCaption(row, $any($event.target).value)"
+              (keydown.enter)="saveCaption(row)"
+              (blur)="saveCaption(row)" />
+          </label>
+
+          <div class="gal-tools">
+            <button type="button" class="icon-btn icon-tip" data-tip="Move left" aria-label="Move earlier" [disabled]="first || isBusy(row)" (click)="move(row, -1)">
+              <i class="pi pi-arrow-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="icon-btn icon-tip" data-tip="Move right" aria-label="Move later" [disabled]="last || isBusy(row)" (click)="move(row, 1)">
+              <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="icon-btn icon-tip" [attr.data-tip]="row.active ? 'Hide' : 'Show'" [attr.aria-label]="row.active ? 'Hide from homepage' : 'Show on homepage'" [disabled]="isBusy(row)" (click)="toggle(row)">
+              <app-icon [name]="row.active ? 'eye' : 'eye-off'" [size]="16" [strokeWidth]="1.8" />
+            </button>
+            <label class="icon-btn icon-tip" data-tip="Replace photo" [class.disabled]="isBusy(row)">
+              <app-icon name="upload" [size]="16" [strokeWidth]="1.8" />
+              <span class="sr-only">Replace photo</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" hidden [disabled]="isBusy(row)" (change)="onReplace(row, $event)" />
+            </label>
+            <button type="button" class="icon-btn icon-tip danger" data-tip="Delete" aria-label="Delete photo" [disabled]="isBusy(row)" (click)="remove(row)">
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

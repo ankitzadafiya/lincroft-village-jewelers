@@ -242,7 +242,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.setHidden(false);
     }
     if (Math.abs(delta) > 6 || y < 140) this.lastY = y;
-    if (this.compact() !== y > 24) this.compact.set(y > 24);
+    // Gap between the on/off points so tiny scroll movements can't toggle it back and forth.
+    if (!this.compact() && y > 48) this.compact.set(true);
+    else if (this.compact() && y < 8) this.compact.set(false);
     // progress line: written straight to the element (no change detection per frame)
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;

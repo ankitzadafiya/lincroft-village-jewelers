@@ -5,7 +5,9 @@ import {
   OnDestroy,
   OnInit,
   computed,
+  effect,
   inject,
+  viewChildren,
   input,
   signal
 } from '@angular/core';
@@ -99,21 +101,26 @@ const FALLBACK: HelpItem[] = [
         <div class="stage" [class.media]="!failed()">
           @if (!failed()) {
             <div class="stage-media" aria-hidden="true">
-              @for (key of [sceneKey()]; track key) {
-                @if (playVideo()) {
+              <!-- All clips stay loaded and stacked; switching only cross-fades, so no blank flash -->
+              @if (playVideo()) {
+                @for (item of items(); track item.id; let i = $index) {
                   <video
+                    #clip
                     class="stage-video"
-                    [src]="clipOf(items()[active()]) + '.mp4'"
-                    [poster]="clipOf(items()[active()]) + '.jpg'"
+                    [class.on]="i === active()"
+                    [class.under]="i === under()"
+                    [src]="clipOf(item) + '.mp4'"
+                    [poster]="clipOf(item) + '.jpg'"
                     [muted]="true"
                     playsinline
-                    autoplay
+                    loop
                     preload="auto"
                     disablepictureinpicture
-                    (loadedmetadata)="startVideo($event)"
                     (error)="markFailed()"></video>
-                } @else {
-                  <img class="stage-video" [src]="clipOf(items()[active()]) + '.jpg'" alt="" (error)="markFailed()" />
+                }
+              } @else {
+                @for (item of items(); track item.id; let i = $index) {
+                  <img class="stage-video" [class.on]="i === active()" [class.under]="i === under()" [src]="clipOf(item) + '.jpg'" alt="" (error)="markFailed()" />
                 }
               }
             </div>
@@ -321,7 +328,20 @@ const FALLBACK: HelpItem[] = [
       width: 100%;
       height: 100%;
       object-fit: cover;
-      animation: media-in 0.7s ease;
+      opacity: 0;
+      transition: opacity 0s linear 0.4s;
+    }
+
+    .stage-video.on {
+      opacity: 1;
+      z-index: 1;
+      transition: opacity 0.4s ease;
+    }
+
+    /* the clip shown before: stays solid underneath while the new one fades in on top */
+    .stage-video.under {
+      opacity: 1;
+      transition: none;
     }
 
     /* soft fade only at the very top (step label) and a thin blend into the strip */
@@ -647,7 +667,35 @@ export class ServicesHelpComponent implements OnInit, OnDestroy {
   readonly inView = signal(false);
   /** A clip failed to load: fall back to the drawn scenes. */
   readonly failed = signal(false);
-  readonly playVideo = computed(() => this.inView() && !this.reducedMotion());
+  /** Becomes true shortly before the section scrolls in, then stays true (clips stay loaded). */
+  readonly nearView = signal(false);
+  readonly playVideo = computed(() => this.nearView() && !this.reducedMotion());
+  private readonly clips = viewChildren<ElementRef<HTMLVideoElement>>('clip');
+  private shownStep = -1;
+  /** Previous step: its clip stays solid underneath during the fade, so no blank ever shows. */
+  readonly under = signal(-1);
+  private preloadObserver?: IntersectionObserver;
+
+  constructor() {
+    // Play only the visible step's clip (from the start when the step changes); pause the rest.
+    effect(() => {
+      const step = this.active();
+      const onScreen = this.inView();
+      const videos = this.clips().map(r => r.nativeElement);
+      videos.forEach((v, i) => {
+        if (i === step && onScreen) {
+          v.muted = true;
+          if (step !== this.shownStep) {
+            try { v.currentTime = 0; } catch { /* not loaded yet */ }
+          }
+          v.play().catch(() => { /* poster stays visible */ });
+        } else if (!v.paused) {
+          v.pause();
+        }
+      });
+      if (videos.length && onScreen) this.shownStep = step;
+    });
+  }
 
   private timer: ReturnType<typeof setTimeout> | null = null;
   private hoverTimer: ReturnType<typeof setTimeout> | null = null;
@@ -677,6 +725,7 @@ export class ServicesHelpComponent implements OnInit, OnDestroy {
     this.clear();
     this.cancelHover();
     this.observer?.disconnect();
+    this.preloadObserver?.disconnect();
   }
 
   /** Changes on every step change so the scene restarts from its first frame. */
@@ -684,13 +733,6 @@ export class ServicesHelpComponent implements OnInit, OnDestroy {
 
   clipOf(item: HelpItem | undefined): string {
     return '/videos/services/' + ((item && CLIPS[item.id]) || 'repair');
-  }
-
-  /** Muted autoplay can be blocked by some browsers; start it explicitly. */
-  startVideo(e: Event): void {
-    const v = e.target as HTMLVideoElement;
-    v.muted = true;
-    v.play().catch(() => { /* poster stays visible */ });
   }
 
   markFailed(): void {
@@ -708,8 +750,13 @@ export class ServicesHelpComponent implements OnInit, OnDestroy {
   select(i: number): void {
     this.cancelHover();
     if (this.active() === i) return;
-    this.active.set(i);
+    this.goTo(i);
     if (this.visible) this.startCycle();
+  }
+
+  private goTo(i: number): void {
+    this.under.set(this.active());
+    this.active.set(i);
   }
 
   /** Hover intent: only switch if the pointer rests on a row briefly. */
@@ -744,10 +791,22 @@ export class ServicesHelpComponent implements OnInit, OnDestroy {
   private watchVisibility(): void {
     if (typeof IntersectionObserver === 'undefined') {
       this.visible = true;
+      this.nearView.set(true);
       this.inView.set(true);
       this.startCycle();
       return;
     }
+    // Start downloading the clips a little before the section is reached.
+    this.preloadObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          this.nearView.set(true);
+          this.preloadObserver?.disconnect();
+        }
+      },
+      { rootMargin: '800px 0px' }
+    );
+    this.preloadObserver.observe(this.host.nativeElement);
     this.observer = new IntersectionObserver(
       ([entry]) => {
         this.visible = entry.isIntersecting;
@@ -770,7 +829,7 @@ export class ServicesHelpComponent implements OnInit, OnDestroy {
     this.tick.update(n => n + 1);
     if (!this.visible || this.reducedMotion() || this.items().length < 2) return;
     this.timer = setTimeout(() => {
-      this.active.set((this.active() + 1) % this.items().length);
+      this.goTo((this.active() + 1) % this.items().length);
       this.startCycle();
     }, this.intervalMs);
   }

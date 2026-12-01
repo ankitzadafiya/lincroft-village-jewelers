@@ -27,19 +27,44 @@
   <!-- ── Links + hours ────────────────────────────── -->
   <div class="container cols">
     <div class="brand">
-      <app-logo tone="light" align="left" [compact]="true" />
-      @if (config.config()?.tagline; as tagline) {
-        <p class="tagline">{{ tagline }}</p>
-      }
-      <div class="social">
-        <a [href]="config.config()?.instagramUrl || 'https://instagram.com'" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-          <app-icon name="instagram" [size]="17" [strokeWidth]="1.5"></app-icon>
-        </a>
-        <a [href]="config.config()?.facebookUrl || 'https://facebook.com'" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-          <app-icon name="facebook" [size]="17" [strokeWidth]="1.5"></app-icon>
-        </a>
+      <!-- Logo with the tagline beside it (same row, no extra line) -->
+      <div class="brand-head">
+        <app-logo tone="light" align="left" size="large" />
+        @if (config.config()?.tagline; as tagline) {
+          <p class="tagline">{{ tagline }}</p>
+        }
       </div>
+      <!-- Real photo of the showroom (Admin → Site images → "Footer store photo"); opens full size -->
+      <button type="button" class="store-photo" aria-label="View our Lincroft showroom photo" (click)="openPhoto($event)">
+        @if (siteMedia.isCustom('footer.store')) {
+          <img [src]="siteMedia.url('footer.store')" alt="Inside the Lincroft Village Jewelers showroom" width="800" height="600" loading="lazy" decoding="async" />
+        } @else {
+          <picture>
+            <source type="image/webp" srcset="/images/store/store-front-480.webp 480w, /images/store/store-front-800.webp 800w" sizes="(min-width: 1024px) 340px, 92vw" />
+            <img src="/images/store/store-front-800.jpg" alt="Inside the Lincroft Village Jewelers showroom" width="800" height="600" loading="lazy" decoding="async" />
+          </picture>
+        }
+        <span class="store-caption">
+          <span class="store-kicker">Our showroom</span>
+          <span class="store-title">Visit us in Lincroft, NJ</span>
+        </span>
+        <span class="store-zoom" aria-hidden="true">
+          <app-icon name="search" [size]="14" [strokeWidth]="1.75"></app-icon>
+        </span>
+      </button>
     </div>
+
+    @if (photoOpen()) {
+      <div class="photo-viewer" role="dialog" aria-modal="true" aria-label="Our Lincroft showroom" (click)="closePhoto()">
+        <figure (click)="$event.stopPropagation()">
+          <img [src]="storePhotoLarge()" alt="Inside the Lincroft Village Jewelers showroom" />
+          <figcaption>Our showroom · Lincroft, NJ</figcaption>
+        </figure>
+        <button #closeBtn type="button" class="viewer-close" aria-label="Close photo" (click)="closePhoto()">
+          <app-icon name="x" [size]="20" [strokeWidth]="1.75"></app-icon>
+        </button>
+      </div>
+    }
 
     <nav class="col" aria-label="Shop">
       <h3>Shop</h3>
@@ -80,6 +105,8 @@
       @if (address(); as a) {
         <address class="visit-address">{{ a.line1 }}<br />{{ a.line2 }}</address>
       }
+      <!-- Phone + email on the left, social icons on the right of the same lines -->
+      <div class="visit-row">
       <div class="visit-contact">
         @if (config.config()?.phone; as phone) {
           <a [href]="'tel:' + phone">
@@ -93,6 +120,15 @@
             {{ mail }}
           </a>
         }
+      </div>
+      <div class="social" aria-label="Follow us">
+        <a [href]="config.config()?.instagramUrl || 'https://instagram.com'" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <app-icon name="instagram" [size]="17" [strokeWidth]="1.5"></app-icon>
+        </a>
+        <a [href]="config.config()?.facebookUrl || 'https://facebook.com'" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <app-icon name="facebook" [size]="17" [strokeWidth]="1.5"></app-icon>
+        </a>
+      </div>
       </div>
       <div class="visit-actions">
         <a class="visit-cta" [href]="directionsUrl" target="_blank" rel="noopener noreferrer">

@@ -26,18 +26,25 @@ aside {
 
 .brand {
   display: flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  font-family: var(--font-logo);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  font-size: 0.78rem;
+  align-items: flex-end;
+  gap: 0.6rem;
   padding: 0.35rem 0.7rem 1rem;
   flex-shrink: 0;
+
+  img {
+    display: block;
+    height: 52px;
+    width: auto;
+  }
 }
 
 .brand span {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   color: #7d9bd1;
+  padding-bottom: 0.2rem;
 }
 
 .aside-scroll {

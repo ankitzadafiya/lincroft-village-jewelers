@@ -10,7 +10,7 @@
 
 A new admin screen, **Admin → Site images** (`/admin/site-images`, permission `content.manage`), lets the owner replace the main storefront photos and videos without a developer:
 
-- 27 fixed **slots**, grouped: homepage top photos (3), homepage videos + thumbnails (8), "Select your diamond" shapes (10), "Shop for occasions" cards (4), sign-in page photo (1), link-preview photo (1).
+- 28 fixed **slots**, grouped: homepage top photos (3), homepage videos + thumbnails (8), "Select your diamond" shapes (10), "Shop for occasions" cards (4), sign-in page photo (1), footer store photo (1), link-preview photo (1).
 - Each slot: preview → **Upload / Replace** → preview of the new file → **Save**. **Use original** goes back to the built-in file.
 - Uploads reuse the existing `POST /api/admin/media/upload`.
 
@@ -120,15 +120,16 @@ Source of truth in the frontend: `src/app/core/catalog/site-media.ts`.
 | `home.occasion.cross` | image | — card 3 |
 | `home.occasion.tennis-necklace` | image | — card 4 |
 | `account.side` | image | Sign-in / create account page photo |
+| `footer.store` | image | Store photo in the footer, under the logo — **new (2026-12-02), please add to the allowed keys** |
 | `seo.share` | image | Link-preview photo (Open Graph / Twitter / JSON-LD) |
 
-Simplest validation: keep this list as a constant (or a regex `^(home\.(hero|look|diamond|occasion)\.[a-z0-9.-]+|account\.side|seo\.share)$` plus a type check: keys ending in `.video` are videos, everything else images).
+Simplest validation: keep this list as a constant (or a regex `^(home\.(hero|look|diamond|occasion)\.[a-z0-9.-]+|account\.side|footer\.store|seo\.share)$` plus a type check: keys ending in `.video` are videos, everything else images).
 
 ---
 
 ## 6. Link-preview photo (`seo.share`) — optional server part
 
-The frontend uses `seo.share` for `og:image` / `twitter:image` and the JSON-LD `image`/`logo`. Google renders JavaScript, so it sees the override. **WhatsApp / Facebook / iMessage do not run JavaScript**; they read the static `index.html` (currently `/images/custom-ring-finished.jpg`). If the owner wants those apps to show the new photo too, the server that serves `index.html` can replace the `og:image` / `twitter:image` meta tags with the `seo.share` URL. Nice to have, not required.
+The frontend uses `seo.share` for `og:image` / `twitter:image` and the JSON-LD `image`. (The JSON-LD `logo` now always uses the fixed brand file `/images/brand/logo-original-1200.png`.) Google renders JavaScript, so it sees the override. **WhatsApp / Facebook / iMessage do not run JavaScript**; they read the static `index.html` (currently `/images/custom-ring-finished.jpg`). If the owner wants those apps to show the new photo too, the server that serves `index.html` can replace the `og:image` / `twitter:image` meta tags with the `seo.share` URL. Nice to have, not required.
 
 ---
 
@@ -149,7 +150,7 @@ The frontend uses `seo.share` for `og:image` / `twitter:image` and the JSON-LD `
 
 | File | Purpose |
 |---|---|
-| `src/app/core/catalog/site-media.ts` | the 27 slots: key, type, defaults, recommended sizes |
+| `src/app/core/catalog/site-media.ts` | the 28 slots: key, type, defaults, recommended sizes |
 | `src/app/core/models/site-media.model.ts` | `SiteMediaOverride`, `SiteMediaWrite` |
 | `src/app/core/services/site-media.service.ts` | `GET /site-media` at startup + admin GET/PUT/DELETE |
 | `src/app/features/admin/site-images/*` | the admin screen |

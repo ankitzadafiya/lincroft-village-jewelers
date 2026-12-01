@@ -129,26 +129,222 @@
 
 .brand {
   grid-column: 1 / -1;
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 1rem;
-  align-content: start;
 
   @include mq(lg) {
     grid-column: auto;
+    /* column is exactly as tall as the link / hours columns: logo on top,
+       photo fills the rest and ends level with the last line of the other columns */
+    align-self: stretch;
   }
+}
+
+.brand-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 360px;
 }
 
 .tagline {
   margin: 0;
-  max-width: 32ch;
-  font-size: 0.84rem;
-  line-height: 1.55;
+  padding-left: 1rem;
+  border-left: 1px solid var(--ft-line);
+  font-size: 0.8rem;
+  line-height: 1.5;
   color: var(--ft-muted);
+}
+
+/* Real store photo under the logo (button: opens the full-size photo) */
+.store-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0b1f3e;
+  box-shadow: 0 22px 44px -26px rgba(0, 0, 0, 0.75);
+  font: inherit;
+  text-align: left;
+  cursor: zoom-in;
+
+  @include mq(lg) {
+    flex: 1 1 0;
+    min-height: 150px;
+    aspect-ratio: auto; /* height comes from the row, not the photo */
+  }
+
+  picture,
+  img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  img {
+    object-fit: cover;
+    object-position: center 62%;
+    transform: scale(1.02);
+    transition: transform 0.9s var(--ft-ease);
+  }
+
+  /* navy fade at the bottom so the caption reads, in the footer's colours */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(10, 29, 58, 0) 45%, rgba(10, 29, 58, 0.88) 100%);
+    pointer-events: none;
+  }
+
+  &:hover img,
+  &:focus-visible img {
+    transform: scale(1.07);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+}
+
+.store-caption {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0.85rem;
+  z-index: 2;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.store-kicker {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #9fc0e6;
+}
+
+.store-title {
+  font-family: var(--font-logo-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
+}
+
+/* small magnifier badge: hints the photo opens bigger */
+.store-zoom {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(10, 29, 58, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  opacity: 0.85;
+  transition: opacity 0.3s ease, transform 0.4s var(--ft-ease);
+}
+
+.store-photo:hover .store-zoom,
+.store-photo:focus-visible .store-zoom {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+/* ── Full-size photo viewer ── */
+.photo-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: rgba(5, 14, 30, 0.9);
+  backdrop-filter: blur(4px);
+  cursor: zoom-out;
+  animation: viewer-in 0.3s ease;
+
+  figure {
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+    justify-items: center;
+    cursor: default;
+  }
+
+  img {
+    display: block;
+    max-width: min(1400px, 100%);
+    max-height: calc(100vh - 8rem);
+    max-height: calc(100svh - 8rem);
+    width: auto;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+  }
+
+  figcaption {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #cfe0f4;
+  }
+}
+
+.viewer-close {
+  position: absolute;
+  top: clamp(0.75rem, 2vw, 1.5rem);
+  right: clamp(0.75rem, 2vw, 1.5rem);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.25s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
+
+@keyframes viewer-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-viewer { animation: none; }
 }
 
 .social {
   display: flex;
   gap: 0.6rem;
+  flex: none;
 
   a {
     width: 34px;
@@ -302,6 +498,14 @@
   font-size: 0.88rem;
   line-height: 1.55;
   color: var(--ft-soft);
+}
+
+/* contact lines left, social icons right — same lines, no extra row */
+.visit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .visit-contact {

@@ -130,8 +130,27 @@
               <mask id="rj-inner-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="500">
                 <rect width="480" height="500" fill="url(#rj-fade)" />
               </mask>
-              <clipPath id="rj-wax-clip"><rect #waxRect x="0" y="480" width="480" height="520" /></clipPath>
-              <clipPath id="rj-gold-clip"><rect #goldRect x="0" y="480" width="480" height="520" /></clipPath>
+              <!-- Rising fills: soft-edged masks (a ~14px feather at the liquid level, no hard cut line) -->
+              <linearGradient id="rj-feather" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#000" />
+                <stop offset="0.027" stop-color="#fff" />
+                <stop offset="1" stop-color="#fff" />
+              </linearGradient>
+              <mask id="rj-wax-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="500">
+                <rect #waxRect x="0" y="480" width="480" height="520" fill="url(#rj-feather)" />
+              </mask>
+              <mask id="rj-gold-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="500">
+                <rect #goldRect x="0" y="480" width="480" height="520" fill="url(#rj-feather)" />
+              </mask>
+              <!-- Grid paper fades out toward its edges (no visible square) -->
+              <radialGradient id="rj-paper-fade" cx="0.5" cy="0.52" r="0.5">
+                <stop offset="0" stop-color="#fff" />
+                <stop offset="0.55" stop-color="#fff" />
+                <stop offset="1" stop-color="#000" />
+              </radialGradient>
+              <mask id="rj-paper-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="500">
+                <rect width="480" height="500" fill="url(#rj-paper-fade)" />
+              </mask>
               <!-- Band: thicker at the shoulders, tapering toward the bottom -->
               <path id="rj-band"
                 fill-rule="evenodd"
@@ -141,7 +160,7 @@
               <clipPath id="rj-band-clip"><use href="#rj-band" /><use href="#rj-head" /></clipPath>
             </defs>
 
-            <rect class="rj-paper" width="480" height="500" fill="url(#rj-grid)" />
+            <rect class="rj-paper" width="480" height="500" fill="url(#rj-grid)" mask="url(#rj-paper-mask)" />
             <ellipse class="rj-floor" cx="240" cy="458" rx="150" ry="16" fill="url(#rj-floor)" />
 
             <!-- 01 · Sketch -->
@@ -168,7 +187,7 @@
             </g>
 
             <!-- 02 · CAD design, printed in castable wax (band, head and prongs) -->
-            <g class="rj-wax" clip-path="url(#rj-wax-clip)">
+            <g class="rj-wax" mask="url(#rj-wax-mask)">
               <use href="#rj-band" fill="url(#rj-wax)" />
               <use href="#rj-head" fill="url(#rj-wax)" />
               <ellipse cx="240" cy="168" rx="20" ry="5" fill="url(#rj-wax)" />
@@ -191,7 +210,9 @@
             <path class="rj-stream rj-stream-core" pathLength="1" d="M265 119 C258 132 248 146 242 164" stroke="#fff3c9" stroke-width="3" stroke-linecap="round" fill="none" />
             <ellipse class="rj-lip" cx="265" cy="119" rx="7" ry="4" fill="#ffb24a" />
             <ellipse class="rj-splash" cx="240" cy="166" rx="54" ry="20" fill="url(#rj-glow)" />
-            <g class="rj-gold" clip-path="url(#rj-gold-clip)">
+            <!-- outer group carries the glow, so it follows the ring's shape (not the mask's box) -->
+            <g class="rj-gold">
+            <g mask="url(#rj-gold-mask)">
               <use href="#rj-band" fill="url(#rj-gold)" />
               <use href="#rj-head" fill="url(#rj-gold)" />
               <ellipse cx="240" cy="168" rx="20" ry="5" fill="url(#rj-gold)" />
@@ -216,6 +237,7 @@
                   <path class="rj-prong rj-prong-fr" d="M260 176 C270 156 282 136 286 118" />
                 </g>
               </g>
+            </g>
             </g>
 
             <!-- Final polish: a highlight sweeps across the metal -->

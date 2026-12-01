@@ -98,7 +98,7 @@ export class SeoService {
       name: config.storeName || this.siteName,
       url: this.siteUrl,
       image: this.absoluteUrl(this.defaultShareImage()),
-      logo: this.absoluteUrl(this.defaultShareImage()),
+      logo: this.absoluteUrl('/images/brand/logo-original-1200.png'),
       description: config.tagline || undefined,
       telephone: config.phone || undefined,
       email: config.email || undefined,

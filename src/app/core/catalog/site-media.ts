@@ -35,7 +35,7 @@ export const SITE_MEDIA_GROUPS: { key: SiteMediaGroup; tab: string; title: strin
   { key: 'look', tab: 'Videos', title: 'Homepage — videos', description: '“Made to be worn” and “Shine every day”. Each tile has a looping video and a small thumbnail photo.' },
   { key: 'diamonds', tab: 'Diamond shapes', title: 'Homepage — Select your diamond', description: 'One photo per diamond shape. Use a diamond on a plain white background.' },
   { key: 'occasions', tab: 'Occasions', title: 'Homepage — Shop for occasions', description: 'The four occasion cards near the bottom of the homepage.' },
-  { key: 'pages', tab: 'Other pages', title: 'Other pages', description: 'Sign-in page photo and the picture shown when someone shares a link to the site.' }
+  { key: 'pages', tab: 'Other pages', title: 'Other pages', description: 'Sign-in page photo, the store photo in the footer, and the picture shown when someone shares a link to the site.' }
 ];
 
 const DIAMONDS: [string, string][] = [
@@ -83,6 +83,7 @@ export const SITE_MEDIA_SLOTS: SiteMediaSlot[] = [
 
   // ── Other pages ──
   { key: 'account.side', group: 'pages', label: 'Sign-in page photo', where: 'Sign in / create account page — side photo', kind: 'image', defaultUrl: '/images/hero/hero-ring-on-hand.webp', recommended: 'Portrait photo, at least 1000 × 1400 px.', aspect: '3 / 4' },
+  { key: 'footer.store', group: 'pages', label: 'Footer store photo', where: 'Bottom of every page — photo under the logo', kind: 'image', defaultUrl: '/images/store/store-front-800.webp', recommended: 'Landscape photo of the store, at least 1200 × 800 px, JPG or WebP.', aspect: '16 / 10' },
   { key: 'seo.share', group: 'pages', label: 'Link preview photo', where: 'Shown when the site is shared on WhatsApp, Facebook, etc.', kind: 'image', defaultUrl: '/images/custom-ring-finished.jpg', recommended: 'Landscape 1200 × 630 px, JPG.', aspect: '1200 / 630' }
 ];
 

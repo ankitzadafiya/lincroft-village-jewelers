@@ -1,9 +1,12 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 /**
- * Text-only wordmark (no symbol): "LINCROFT" set in the heading serif,
- * with "VILLAGE JEWELERS" spaced out to the same width underneath.
+ * The store's logo (diamond + "Lincroft Village Jewelers"), from the original artwork.
+ * Files live in public/images/brand/ (made from the client's original PNG):
+ *   logo-navy-*   → on light backgrounds (header, menus)
+ *   logo-white-*  → on navy / dark backgrounds (footer)
+ *   logo-original-* → original maroon colour (search engines, sharing)
  */
 @Component({
   selector: 'app-logo',
@@ -13,92 +16,81 @@ import { RouterLink } from '@angular/router';
       routerLink="/"
       class="logo"
       [class.compact]="compact()"
+      [class.footer]="size() === 'large'"
       [class.left]="align() === 'left'"
-      [class.light]="tone() === 'light'"
-      aria-label="Lincroft Village Jewelers"
+      aria-label="Lincroft Village Jewelers — home"
       title="Lincroft Village Jewelers — home">
-      <span class="wordmark" aria-hidden="true">
-        <span class="name">Lincroft</span>
-        <span class="sub" aria-hidden="true">
-          @for (ch of subLetters; track $index) {
-            <span>{{ ch }}</span>
-          }
-        </span>
-      </span>
+      <picture>
+        <source type="image/webp" [attr.srcset]="file() + '-320.webp 320w, ' + file() + '-640.webp 640w'" sizes="(max-width: 640px) 80px, 140px" />
+        <img
+          [src]="file() + '-640.png'"
+          alt="Lincroft Village Jewelers"
+          width="640"
+          height="403"
+          decoding="async"
+          [attr.loading]="size() === 'large' ? 'lazy' : null"
+          [attr.fetchpriority]="size() === 'large' ? 'low' : 'high'" />
+      </picture>
     </a>
   `,
   styles: [`
+    :host {
+      display: inline-flex;
+    }
+
     .logo {
       display: inline-flex;
-      color: var(--lvj-ink);
+      align-items: center;
+      line-height: 0;
       text-decoration: none;
-      transition: opacity 0.28s ease, color 0.25s ease;
+      transition: opacity 0.28s ease;
     }
 
     .logo:hover {
-      opacity: 0.72;
+      opacity: 0.78;
     }
 
-    .logo.light {
-      color: var(--lvj-on-inverse);
+    picture {
+      display: block;
     }
 
-    .wordmark {
-      display: inline-grid;
-      gap: 0.3rem;
-      line-height: 1;
-      text-align: center;
+    img {
+      display: block;
+      width: auto;
+      height: 60px;
+      transition: height 0.3s ease;
     }
 
-    .name {
-      font-family: var(--font-logo-serif);
-      font-size: 1.6rem;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      /* trailing letter-spacing would push the word off-centre */
-      margin-right: -0.16em;
+    .compact img {
+      height: 50px;
     }
 
-    /* Letters spread evenly across exactly the width of the name */
-    .sub {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-sans, inherit);
-      font-size: 0.56rem;
-      font-weight: 500;
-      text-transform: uppercase;
-      opacity: 0.8;
-    }
-
-    .compact .name {
-      font-size: 1.32rem;
-    }
-
-    .compact .sub {
-      font-size: 0.5rem;
-    }
-
-    .compact .wordmark {
-      gap: 0.24rem;
+    .footer img {
+      height: 46px;
     }
 
     @media (max-width: 640px) {
-      .name {
-        font-size: 1.3rem;
+      img {
+        height: 50px;
       }
 
-      .sub {
-        font-size: 0.48rem;
+      .compact img {
+        height: 44px;
+      }
+
+      .footer img {
+        height: 46px;
       }
     }
   `]
 })
 export class LogoComponent {
+  /** dark = navy logo for light backgrounds; light = white logo for navy backgrounds. */
   readonly tone = input<'dark' | 'light'>('dark');
   readonly compact = input(false);
   readonly align = input<'center' | 'left'>('left');
+  /** 'large' for the footer. */
+  readonly size = input<'normal' | 'large'>('normal');
 
-  /** "VILLAGE JEWELERS" one letter per span; the space becomes a wider gap. */
-  readonly subLetters = 'Village\u00a0\u00a0Jewelers'.split('');
+  readonly file = computed(() => `/images/brand/logo-${this.tone() === 'light' ? 'white' : 'navy'}`);
 }

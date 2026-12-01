@@ -3,7 +3,10 @@ import { Observable, of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { applyBulkChanges } from '../utils/bulk-price';
 import { SITE_MEDIA_BY_KEY } from '../catalog/site-media';
-import type { SiteMediaOverride } from '../models';
+import type { GalleryPhoto, GalleryPhotoWrite, SiteMediaOverride } from '../models';
+
+/** Mock store gallery: starts empty, like a fresh server (site shows the built-in photos). */
+const MOCK_GALLERY: GalleryPhoto[] = [];
 
 /** Mock storage for Admin → Site images (in memory, resets on reload). */
 const siteMediaStore = new Map<string, SiteMediaOverride>();
@@ -418,6 +421,9 @@ export function handleMockRequest(req: HttpRequest<unknown>): Observable<HttpRes
   if (method === 'GET' && path.endsWith('/content/testimonials')) return ok(MOCK_TESTIMONIALS.filter(t => t.active));
   if (method === 'GET' && path.endsWith('/content/services')) return ok(MOCK_SERVICES.filter(s => s.active));
   if (method === 'GET' && path.endsWith('/content/instagram')) return ok(MOCK_INSTAGRAM.filter(p => p.active));
+  if (method === 'GET' && path.endsWith('/content/gallery')) {
+    return ok(MOCK_GALLERY.filter(p => p.active).sort((a, b) => a.sortOrder - b.sortOrder));
+  }
   if (method === 'GET' && path.endsWith('/content/designers')) return ok(mockStore.designers.filter(d => d.active));
 
   if (method === 'GET' && path.endsWith('/categories')) {
@@ -891,6 +897,38 @@ export function handleMockRequest(req: HttpRequest<unknown>): Observable<HttpRes
     const idx = MOCK_SERVICES.findIndex(s => s.id === adminService[1]);
     if (idx < 0) return fail(404, 'Not found');
     MOCK_SERVICES.splice(idx, 1);
+    return ok({ message: 'Removed' });
+  }
+
+  // ── Store gallery (BACKEND_STORE_GALLERY.md) ──
+  if (method === 'GET' && path.endsWith('/admin/gallery')) return ok([...MOCK_GALLERY].sort((a, b) => a.sortOrder - b.sortOrder));
+  if (method === 'POST' && path.endsWith('/admin/gallery')) {
+    const b = body as unknown as GalleryPhotoWrite;
+    if (!b?.imageUrl) return fail(400, 'Photo is required.');
+    const row: GalleryPhoto = {
+      id: mockStore.nextId('gal'),
+      imageUrl: b.imageUrl,
+      caption: b.caption ?? null,
+      alt: b.alt ?? null,
+      active: b.active ?? true,
+      sortOrder: b.sortOrder ?? MOCK_GALLERY.length,
+      mediaId: b.mediaId ?? null,
+      updatedAt: new Date().toISOString()
+    };
+    MOCK_GALLERY.push(row);
+    return ok(row, 201);
+  }
+  const adminGal = path.match(/\/admin\/gallery\/([^/]+)$/);
+  if (method === 'PUT' && adminGal) {
+    const existing = MOCK_GALLERY.find(p => p.id === adminGal[1]);
+    if (!existing) return fail(404, 'Not found');
+    Object.assign(existing, body, { updatedAt: new Date().toISOString() });
+    return ok(existing);
+  }
+  if (method === 'DELETE' && adminGal) {
+    const idx = MOCK_GALLERY.findIndex(p => p.id === adminGal[1]);
+    if (idx < 0) return fail(404, 'Not found');
+    MOCK_GALLERY.splice(idx, 1);
     return ok({ message: 'Removed' });
   }
 

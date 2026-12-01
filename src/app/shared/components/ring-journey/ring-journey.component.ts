@@ -142,11 +142,14 @@ export class RingJourneyComponent implements AfterViewInit, OnDestroy {
     const rect = this.track().nativeElement.getBoundingClientRect();
     const scrollable = rect.height - window.innerHeight;
     const p = scrollable > 0 ? clamp(-rect.top / scrollable) : 1;
-    this.apply(p);
+    // While the section scrolls into view the sketch already starts drawing,
+    // so step 01 never opens on an empty canvas.
+    const arrive = clamp(1 - rect.top / window.innerHeight);
+    this.apply(p, arrive);
   }
 
-  private apply(p: number): void {
-    const s1 = seg(p, 0.02, 0.22);
+  private apply(p: number, arrive = 1): void {
+    const s1 = clamp(0.3 * arrive + 0.7 * seg(p, 0.02, 0.22));
     const s2 = seg(p, 0.25, 0.47);
     const s3 = seg(p, 0.5, 0.74);
     const s4 = seg(p, 0.77, 0.97);

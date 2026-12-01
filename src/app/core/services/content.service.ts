@@ -6,6 +6,8 @@ import {
   ApiMessage,
   ContactRequest,
   CustomJewelryRequest,
+  GalleryPhoto,
+  GalleryPhotoWrite,
   HomeContent,
   InstagramPost,
   InstagramPostWriteRequest,
@@ -35,6 +37,28 @@ export class ContentService {
 
   instagram(): Observable<InstagramPost[]> {
     return this.http.get<InstagramPost[]>(`${this.api}/content/instagram`);
+  }
+
+  // ── Homepage "Moments" gallery (BACKEND_STORE_GALLERY.md) ──
+  /** Public: visible photos only, in display order. */
+  gallery(): Observable<GalleryPhoto[]> {
+    return this.http.get<GalleryPhoto[]>(`${this.api}/content/gallery`);
+  }
+
+  adminGallery(): Observable<GalleryPhoto[]> {
+    return this.http.get<GalleryPhoto[]>(`${this.api}/admin/gallery`);
+  }
+
+  createGalleryPhoto(payload: GalleryPhotoWrite): Observable<GalleryPhoto> {
+    return this.http.post<GalleryPhoto>(`${this.api}/admin/gallery`, payload);
+  }
+
+  updateGalleryPhoto(id: string, payload: GalleryPhotoWrite): Observable<GalleryPhoto> {
+    return this.http.put<GalleryPhoto>(`${this.api}/admin/gallery/${id}`, payload);
+  }
+
+  deleteGalleryPhoto(id: string): Observable<ApiMessage> {
+    return this.http.delete<ApiMessage>(`${this.api}/admin/gallery/${id}`);
   }
 
   customJewelry(payload: CustomJewelryRequest): Observable<ApiMessage> {

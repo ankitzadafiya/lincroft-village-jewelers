@@ -1,0 +1,57 @@
+<section class="moments" aria-labelledby="moments-title" [class.running]="running()">
+  <header class="moments-head container">
+    <p class="kicker">Life at Lincroft Village</p>
+    <h2 id="moments-title">Moments from our store</h2>
+    <p class="sub">Happy customers, proud milestones and the showroom we love welcoming you into.</p>
+  </header>
+
+  <!-- One gliding row. The list is shown twice so the loop is seamless; the copy is hidden from screen readers -->
+  <div class="row" [style.--dur]="dur() + 's'">
+    <div class="track">
+      @for (copy of [0, 1]; track copy) {
+        <ul class="set" [attr.aria-hidden]="copy === 1 ? 'true' : null">
+          @for (item of row(); track item.k) {
+            <li>
+              <button
+                type="button"
+                class="card"
+                [attr.tabindex]="copy === 1 ? -1 : null"
+                [attr.aria-label]="'View photo: ' + (item.s.caption || item.s.alt)"
+                (click)="open(item.i, $event)">
+                <img [src]="item.s.card" [alt]="copy === 1 ? '' : item.s.alt" loading="lazy" decoding="async" />
+                @if (item.s.caption) {
+                  <span class="cap">{{ item.s.caption }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+</section>
+
+@if (current(); as photo) {
+  <div class="viewer" role="dialog" aria-modal="true" [attr.aria-label]="photo.caption || 'Store photo'" (click)="close()">
+    <figure (click)="$event.stopPropagation()">
+      @for (k of [photo.key]; track k) {
+        <img [src]="photo.full" [alt]="photo.alt" />
+      }
+      <figcaption>
+        @if (photo.caption) { <span>{{ photo.caption }}</span> }
+        <span class="count">{{ (openIndex() ?? 0) + 1 }} / {{ slides().length }}</span>
+      </figcaption>
+    </figure>
+    @if (slides().length > 1) {
+      <button type="button" class="nav prev" aria-label="Previous photo" (click)="$event.stopPropagation(); step(-1)">
+        <app-icon name="chevron-left" [size]="22" [strokeWidth]="1.6"></app-icon>
+      </button>
+      <button type="button" class="nav next" aria-label="Next photo" (click)="$event.stopPropagation(); step(1)">
+        <app-icon name="chevron-right" [size]="22" [strokeWidth]="1.6"></app-icon>
+      </button>
+    }
+    <button #closeBtn type="button" class="close" aria-label="Close photo" (click)="close()">
+      <app-icon name="x" [size]="20" [strokeWidth]="1.75"></app-icon>
+    </button>
+  </div>
+}

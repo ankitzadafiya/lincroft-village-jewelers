@@ -24,18 +24,17 @@
   display: block;
 }
 
+/* One solid navy for the whole (very tall) section. The soft glow is painted on the
+   pinned frame instead, so the background never shifts or changes shade while scrolling. */
 .rj {
   position: relative;
-  background:
-    radial-gradient(ellipse 55% 60% at 72% 48%, rgba(74, 128, 194, 0.24), transparent 70%),
-    radial-gradient(ellipse 40% 50% at 10% 90%, rgba(74, 128, 194, 0.12), transparent 70%),
-    linear-gradient(180deg, #0a1d3a 0%, #0c2346 100%);
+  background: #0b2040;
   color: #eef3f9;
 }
 
 .rj-track {
   /* longer track = slower, calmer story (more scrolling per stage) */
-  height: 560vh;
+  height: 840vh;
 }
 
 /* ── Left-column heading (pinned with the story, so it never scrolls away) ── */
@@ -74,16 +73,24 @@
 }
 
 
+/* Pinned frame = exactly one full screen, fixed in place. It no longer follows the
+   site header up and down (that made the frame jump); the header simply sits over
+   the top padding when it is shown. */
 .rj-sticky {
   position: sticky;
-  top: var(--lvj-header-offset, var(--rj-top));
-  transition: top 0.6s var(--rj-ease);
-  height: calc(100vh - var(--rj-top));
-  height: calc(100svh - var(--rj-top));
+  top: 0;
+  height: 100vh;
+  height: 100svh;
   display: flex;
   align-items: stretch;
-  padding-block: clamp(0.9rem, 3.2vh, 2.6rem);
+  padding-top: calc(var(--rj-top) + clamp(0.9rem, 3.2vh, 2.6rem));
+  padding-bottom: clamp(0.9rem, 3.2vh, 2.6rem);
   overflow: hidden;
+  /* glows fade out before the frame edges, so it blends with the section's solid navy */
+  background:
+    radial-gradient(ellipse 48% 52% at 72% 52%, rgba(74, 128, 194, 0.22), transparent 70%),
+    radial-gradient(ellipse 30% 34% at 12% 70%, rgba(74, 128, 194, 0.1), transparent 70%),
+    #0b2040;
 }
 
 .rj.is-static .rj-track { height: auto; }

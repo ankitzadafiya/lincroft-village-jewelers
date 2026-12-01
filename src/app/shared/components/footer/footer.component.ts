@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, computed, inject, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { emailAddress } from '../../../core/utils/auth-validation';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -7,6 +7,7 @@ import { STORE_TOP_CATEGORIES } from '../../../core/catalog/store-categories';
 import { StoreHours } from '../../../core/models';
 import { ConfigurationService } from '../../../core/services/configuration.service';
 import { ContentService } from '../../../core/services/content.service';
+import { SiteMediaService } from '../../../core/services/site-media.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { AppIconComponent } from '../../icons/lvj-icons';
 import { LogoComponent } from '../logo/logo.component';
@@ -31,8 +32,9 @@ interface HoursRow {
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.scss'
 })
-export class FooterComponent {
+export class FooterComponent implements OnDestroy {
   readonly config = inject(ConfigurationService);
+  readonly siteMedia = inject(SiteMediaService);
   private readonly content = inject(ContentService);
   private readonly toast = inject(ToastService);
   private readonly sanitizer = inject(DomSanitizer);
@@ -46,6 +48,34 @@ export class FooterComponent {
   /** Constant, first-party Google Maps URL — safe to trust for the iframe. */
   readonly mapUrl = this.sanitizer.bypassSecurityTrustResourceUrl(MAP_EMBED_URL);
   readonly directionsUrl = MAP_DIRECTIONS_URL;
+
+  // ── Store photo viewer ──
+  readonly photoOpen = signal(false);
+  private readonly closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
+  private photoOpener: HTMLElement | null = null;
+  readonly storePhotoLarge = computed(() =>
+    this.siteMedia.isCustom('footer.store') ? this.siteMedia.url('footer.store') : '/images/store/store-front-1600.webp'
+  );
+
+  openPhoto(event: Event): void {
+    this.photoOpener = event.currentTarget as HTMLElement;
+    this.photoOpen.set(true);
+    document.documentElement.classList.add('lvj-lightbox-lock');
+    // wait for the viewer to render, then move keyboard focus into it
+    setTimeout(() => this.closeBtn()?.nativeElement.focus(), 60);
+  }
+
+  @HostListener('document:keydown.escape')
+  closePhoto(): void {
+    if (!this.photoOpen()) return;
+    this.photoOpen.set(false);
+    document.documentElement.classList.remove('lvj-lightbox-lock');
+    this.photoOpener?.focus();
+  }
+
+  ngOnDestroy(): void {
+    document.documentElement.classList.remove('lvj-lightbox-lock');
+  }
 
   /** Today's weekday in the store's own time zone (New Jersey) — highlights today's hours. */
   private readonly storeNow = (() => {

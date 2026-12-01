@@ -135,9 +135,9 @@
   min-height: 76px;
 }
 
-.compact .bar {
-  min-height: 66px;
-}
+/* The bar keeps the same height when compact (only the logo shrinks inside it).
+   Changing the bar height moved the whole page, which pushed the scroll position
+   back over the compact threshold and made the header flicker. */
 
 .left,
 .tools {
@@ -202,10 +202,6 @@
   .bar {
     gap: 0.4rem;
     min-height: 64px;
-  }
-
-  .compact .bar {
-    min-height: 58px;
   }
 
   .tools {
