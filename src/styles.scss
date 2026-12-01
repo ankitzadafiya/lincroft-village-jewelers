@@ -700,6 +700,39 @@ ul {
   grid-column: 1 / -1;
 }
 
+/* ── Validation (shared by every form) ──
+   <app-field-error> prints the message; any field showing one gets a red border. */
+.field-error {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #b42318;
+}
+
+.field:has(.field-error),
+label:has(.field-error) {
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select,
+  .p-select,
+  .p-inputnumber-input,
+  .p-inputtext {
+    border-color: #d92d20 !important;
+    background: color-mix(in srgb, #d92d20 4%, var(--lvj-panel));
+  }
+}
+
+/* "optional" tag after a label */
+.opt-tag {
+  margin-left: 0.35rem;
+  font-size: 0.85em;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--lvj-muted);
+}
+
 .w-full,
 .field .p-select,
 .field p-select,
@@ -988,6 +1021,34 @@ input[type='checkbox']:checked:hover {
 .product-modal .p-dialog-content {
   background: var(--lvj-paper) !important;
   padding: 1.15rem 1.25rem 1.35rem !important;
+}
+
+/* Scroll lock while a popup / drawer is open.
+   - .p-overflow-hidden: added to <body> by PrimeNG dialogs with [blockScroll]
+   - .lvj-scroll-lock: added to <html> by the header (mobile menu, search panel)
+   The admin scrolls inside its own panel (.stage), so freeze that too. */
+/* html must be locked too: html/body use overflow-x: clip, so the page scrolls on
+   <html> (the viewport) — locking only <body> would let the background move. */
+html.lvj-scroll-lock,
+html.lvj-scroll-lock body,
+html.lvj-dialog-lock,
+html.lvj-lightbox-lock,
+html.lvj-lightbox-lock body,
+html:has(> body.p-overflow-hidden),
+body.p-overflow-hidden {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+/* Scrolling inside a popup never "spills over" to the page behind it */
+.p-dialog-content,
+.p-dialog .p-dialog-content > *,
+.lightbox {
+  overscroll-behavior: contain;
+}
+
+body.p-overflow-hidden .admin .stage {
+  overflow: hidden !important;
 }
 
 /* Text for screen readers / search engines only (headings for structure) */

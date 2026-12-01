@@ -1,5 +1,11 @@
-import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { emailAddress, personName } from '../../core/utils/auth-validation';
+import { formatUsPhone, optionalText, usPhone } from '../../core/utils/form-validators';
+import { FieldErrorComponent } from '../../shared/components/field-error/field-error.component';
+import { UsPhoneDirective } from '../../shared/directives/us-phone.directive';
+
+const DEFAULT_MESSAGE = 'I would like more information about the pieces in my inquiry bag.';
 import { RouterLink } from '@angular/router';
 import { InquiryService } from '../../core/services/inquiry.service';
 import { InquiryItem } from '../../core/models';
@@ -13,7 +19,7 @@ import { AppIconComponent } from '../../shared/icons/lvj-icons';
 
 @Component({
   selector: 'app-inquiry',
-  imports: [ReactiveFormsModule, RouterLink, EmptyStateComponent, InputTextModule, TextareaModule, ContactActionsComponent, AppIconComponent],
+  imports: [ReactiveFormsModule, RouterLink, EmptyStateComponent, InputTextModule, TextareaModule, ContactActionsComponent, AppIconComponent, FieldErrorComponent, UsPhoneDirective],
   templateUrl: './inquiry.component.html',
   styleUrl: './inquiry.component.scss'
 })
@@ -23,11 +29,12 @@ export class InquiryComponent {
   private readonly toast = inject(ToastService);
   private readonly seo = inject(SeoService);
 
+  readonly sending = signal(false);
   readonly form = this.fb.nonNullable.group({
-    name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-    phone: ['', Validators.required],
-    message: ['I would like more information about the pieces in my inquiry bag.']
+    name: ['', [personName]],
+    email: ['', [emailAddress]],
+    phone: ['', [usPhone]],
+    message: [DEFAULT_MESSAGE, [optionalText(2000)]]
   });
 
   constructor() {
@@ -40,17 +47,33 @@ export class InquiryComponent {
   }
 
   submit(): void {
-    if (this.form.invalid || !this.inquiry.count()) {
-      this.form.markAllAsTouched();
+    if (!this.inquiry.count()) {
+      this.toast.error('Your inquiry bag is empty.');
       return;
     }
-    this.inquiry.submit(this.form.getRawValue()).subscribe({
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.toast.error('Please check the highlighted fields.');
+      return;
+    }
+    const v = this.form.getRawValue();
+    this.sending.set(true);
+    this.inquiry.submit({
+      name: v.name.trim(),
+      email: v.email.trim().toLowerCase(),
+      phone: formatUsPhone(v.phone),
+      message: v.message.trim()
+    }).subscribe({
       next: res => {
-        this.toast.success(res.message, 'Inquiry sent');
+        this.sending.set(false);
+        this.toast.success(res.message || 'We will reply within one business day.', 'Inquiry sent');
         this.inquiry.clear();
-        this.form.reset({ message: 'I would like more information about the pieces in my inquiry bag.' });
+        this.form.reset({ name: '', email: '', phone: '', message: DEFAULT_MESSAGE });
       },
-      error: err => this.toast.error(err.error?.message || 'Unable to send inquiry.')
+      error: err => {
+        this.sending.set(false);
+        this.toast.error(err.error?.message || 'Unable to send inquiry. Please try again.');
+      }
     });
   }
 

@@ -52,14 +52,30 @@
 
       <div class="inq-form-card">
         <p class="inq-label">Your details</p>
-        <form [formGroup]="form" (ngSubmit)="submit()">
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
           <div class="form-grid">
-            <div class="field"><label>Name</label><input pInputText formControlName="name" class="w-full" /></div>
-            <div class="field"><label>Email</label><input pInputText formControlName="email" class="w-full" /></div>
-            <div class="field full"><label>Phone</label><input pInputText formControlName="phone" class="w-full" /></div>
-            <div class="field full"><label>Message</label><textarea pTextarea formControlName="message" rows="5" class="w-full"></textarea></div>
+            <div class="field">
+              <label for="inq-name">Name</label>
+              <input pInputText id="inq-name" formControlName="name" autocomplete="name" maxlength="80" class="w-full" />
+              <app-field-error [control]="form.controls.name" label="Name" />
+            </div>
+            <div class="field">
+              <label for="inq-email">Email</label>
+              <input pInputText id="inq-email" type="email" inputmode="email" formControlName="email" autocomplete="email" maxlength="254" class="w-full" />
+              <app-field-error [control]="form.controls.email" label="Email" />
+            </div>
+            <div class="field full">
+              <label for="inq-phone">Phone</label>
+              <input pInputText id="inq-phone" formControlName="phone" appUsPhone class="w-full" />
+              <app-field-error [control]="form.controls.phone" label="Phone" />
+            </div>
+            <div class="field full">
+              <label for="inq-msg">Message <span class="opt-tag">optional</span></label>
+              <textarea pTextarea id="inq-msg" formControlName="message" rows="5" maxlength="2000" class="w-full"></textarea>
+              <app-field-error [control]="form.controls.message" label="Message" />
+            </div>
           </div>
-          <button class="btn btn-gold btn-block" type="submit">Send inquiry</button>
+          <button class="btn btn-gold btn-block" type="submit" [disabled]="sending()">{{ sending() ? 'Sending…' : 'Send inquiry' }}</button>
 
           <div class="inq-divider"><span>or reach out directly</span></div>
           <app-contact-actions

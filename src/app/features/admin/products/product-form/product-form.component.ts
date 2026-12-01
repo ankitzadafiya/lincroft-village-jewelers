@@ -1,5 +1,7 @@
 import { Component, OnChanges, OnInit, SimpleChanges, computed, inject, input, output, signal } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { optionalMoney, optionalSlug, optionalText, requiredText, skuFormat } from '../../../../core/utils/form-validators';
+import { FieldErrorComponent } from '../../../../shared/components/field-error/field-error.component';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { SelectModule } from 'primeng/select';
@@ -88,7 +90,8 @@ interface SelectOption {
     TextareaModule,
     SelectModule,
     InputNumberModule,
-    ProductDescriptionComponent
+    ProductDescriptionComponent,
+    FieldErrorComponent
   ],
   templateUrl: './product-form.component.html',
   styleUrl: './product-form.component.scss'
@@ -133,16 +136,16 @@ export class ProductFormComponent implements OnInit, OnChanges {
   ];
 
   readonly form = this.fb.nonNullable.group({
-    sku: ['', Validators.required],
-    name: ['', Validators.required],
-    slug: [''],
-    description: [''],
+    sku: ['', [requiredText(2, 40), skuFormat]],
+    name: ['', [requiredText(2, 150)]],
+    slug: ['', [optionalSlug]],
+    description: ['', [optionalText(10000)]],
     categoryId: ['', Validators.required],
     subcategoryId: [''],
     designerId: [''],
-    brandName: [''],
-    price: [null as number | null],
-    compareAtPrice: [null as number | null],
+    brandName: ['', [optionalText(80)]],
+    price: [null as number | null, [optionalMoney]],
+    compareAtPrice: [null as number | null, [optionalMoney]],
     showPrice: [true],
     status: ['active'],
     availability: ['in_stock'],
@@ -441,9 +444,16 @@ export class ProductFormComponent implements OnInit, OnChanges {
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.toast.error('Please check the highlighted fields.');
       return;
     }
     const v = this.form.getRawValue();
+    if (v.price != null && v.compareAtPrice != null && v.compareAtPrice > 0 && v.compareAtPrice <= v.price) {
+      this.form.controls.compareAtPrice.setErrors({ compareAt: true });
+      this.form.controls.compareAtPrice.markAsTouched();
+      this.toast.error('Compare-at price must be higher than the price (or leave it empty).');
+      return;
+    }
     const built = this.buildOptions();
     if (built.error) {
       this.toast.error(built.error);

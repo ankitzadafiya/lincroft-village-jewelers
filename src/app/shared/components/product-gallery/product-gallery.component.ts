@@ -58,7 +58,8 @@ export class ProductGalleryComponent implements OnDestroy {
     });
 
     effect(() => {
-      document.body.style.overflow = this.lightboxOpen() ? 'hidden' : '';
+      // lock <html> (the page scrolls there, not on <body>)
+      document.documentElement.classList.toggle('lvj-lightbox-lock', this.lightboxOpen());
     });
   }
 
@@ -123,6 +124,6 @@ export class ProductGalleryComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    document.body.style.overflow = '';
+    document.documentElement.classList.remove('lvj-lightbox-lock');
   }
 }

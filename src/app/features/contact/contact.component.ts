@@ -1,5 +1,11 @@
-import { Component, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { emailAddress, personName } from '../../core/utils/auth-validation';
+import { formatUsPhone, optionalUsPhone, requiredText } from '../../core/utils/form-validators';
+import { FieldErrorComponent } from '../../shared/components/field-error/field-error.component';
+import { UsPhoneDirective } from '../../shared/directives/us-phone.directive';
+
+const SAVED_KEY = 'lvj-contact';
 import { RouterLink } from '@angular/router';
 import { ConfigurationService } from '../../core/services/configuration.service';
 import { ContentService } from '../../core/services/content.service';
@@ -10,7 +16,7 @@ import { AppIconComponent } from '../../shared/icons/lvj-icons';
 
 @Component({
   selector: 'app-contact',
-  imports: [ReactiveFormsModule, RouterLink, AppIconComponent],
+  imports: [ReactiveFormsModule, RouterLink, AppIconComponent, FieldErrorComponent, UsPhoneDirective],
   template: `
     <div class="contact-page">
       <nav class="crumbs container" aria-label="Breadcrumb">
@@ -27,26 +33,34 @@ import { AppIconComponent } from '../../shared/icons/lvj-icons';
             <p>We would love to hear from you.</p>
           </header>
 
-          <form [formGroup]="form" (ngSubmit)="submit()">
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
             <div class="row-2">
               <label class="float">
                 <span class="sr">Name</span>
-                <input formControlName="name" placeholder="Name" autocomplete="name" />
+                <input formControlName="name" placeholder="Name" autocomplete="name" maxlength="80" />
+                <app-field-error [control]="form.controls.name" label="Name" />
               </label>
               <label class="float">
                 <span class="sr">Email</span>
-                <input formControlName="email" type="email" placeholder="Email" autocomplete="email" />
+                <input formControlName="email" type="email" inputmode="email" placeholder="Email" autocomplete="email" maxlength="254" />
+                <app-field-error [control]="form.controls.email" label="Email" />
               </label>
             </div>
             <label class="float">
+              <span class="sr">Phone (optional)</span>
+              <input formControlName="phone" appUsPhone placeholder="Phone (optional)" />
+              <app-field-error [control]="form.controls.phone" label="Phone" />
+            </label>
+            <label class="float">
               <span class="sr">Message</span>
-              <textarea formControlName="message" placeholder="Message" rows="7"></textarea>
+              <textarea formControlName="message" placeholder="Message" rows="7" maxlength="2000"></textarea>
+              <app-field-error [control]="form.controls.message" label="Message" />
             </label>
             <label class="check">
               <input type="checkbox" formControlName="remember" />
               <span>Save my name and email in this browser for the next time I write.</span>
             </label>
-            <button class="btn btn-gold submit" type="submit">Submit Now</button>
+            <button class="btn btn-gold submit" type="submit" [disabled]="sending()">{{ sending() ? 'Sending…' : 'Submit Now' }}</button>
           </form>
         </div>
 
@@ -288,14 +302,17 @@ export class ContactComponent {
   private readonly content = inject(ContentService);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
+  readonly sending = signal(false);
   readonly form = this.fb.nonNullable.group({
-    name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-    message: ['', Validators.required],
+    name: ['', [personName]],
+    email: ['', [emailAddress]],
+    phone: ['', [optionalUsPhone]],
+    message: ['', [requiredText(10, 2000)]],
     remember: [false]
   });
 
   constructor() {
+    this.restoreSaved();
     inject(SeoService).set({
       title: 'Contact & Appointments',
       description:
@@ -309,14 +326,38 @@ export class ContactComponent {
       this.form.markAllAsTouched();
       return;
     }
-    const { name, email, message, remember } = this.form.getRawValue();
-    if (remember && typeof localStorage !== 'undefined') {
-      localStorage.setItem('lvj-contact', JSON.stringify({ name, email }));
-    }
-    this.content.contact({ name, email, phone: '', subject: 'Website inquiry', message }).subscribe({
-      next: res => this.toast.success(res.message, 'Message sent'),
-      error: err => this.toast.error(err.error?.message || 'Unable to send.')
+    const { name, email, phone, message, remember } = this.form.getRawValue();
+    try {
+      if (remember) localStorage.setItem(SAVED_KEY, JSON.stringify({ name: name.trim(), email: email.trim() }));
+      else localStorage.removeItem(SAVED_KEY);
+    } catch { /* private mode */ }
+    this.sending.set(true);
+    this.content.contact({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      phone: formatUsPhone(phone),
+      subject: 'Website inquiry',
+      message: message.trim()
+    }).subscribe({
+      next: res => {
+        this.sending.set(false);
+        this.toast.success(res.message || 'Thank you — we will reply soon.', 'Message sent');
+        // Clear the form; keep name/email only if the visitor asked us to remember them.
+        this.form.reset({ name: remember ? name : '', email: remember ? email : '', phone: '', message: '', remember });
+      },
+      error: err => {
+        this.sending.set(false);
+        this.toast.error(err.error?.message || 'Unable to send. Please try again or call the store.');
+      }
     });
+  }
+
+  /** Pre-fill name/email the visitor chose to remember last time. */
+  private restoreSaved(): void {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED_KEY) ?? 'null') as { name?: string; email?: string } | null;
+      if (saved?.email) this.form.patchValue({ name: saved.name ?? '', email: saved.email, remember: true });
+    } catch { /* ignore */ }
   }
 
   whatsapp(): string {

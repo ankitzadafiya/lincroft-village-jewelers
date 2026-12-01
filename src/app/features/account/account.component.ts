@@ -17,10 +17,11 @@ import {
 } from '../../core/utils/auth-validation';
 import { AppIconComponent } from '../../shared/icons/lvj-icons';
 import { GoogleSignInComponent } from '../../shared/components/google-sign-in/google-sign-in.component';
+import { UsPhoneDirective } from '../../shared/directives/us-phone.directive';
 
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, RouterLink, AppIconComponent, GoogleSignInComponent],
+  imports: [ReactiveFormsModule, RouterLink, AppIconComponent, GoogleSignInComponent, UsPhoneDirective],
   templateUrl: './account.component.html',
   styleUrl: './account.component.scss'
 })
@@ -103,7 +104,7 @@ export class AccountComponent {
     }
     if (control.errors['maxlength']) return `${label} is too long.`;
     if (control.errors['name']) return 'Use letters, spaces, hyphen, or apostrophe only.';
-    if (control.errors['phone']) return 'Enter a valid phone number with at least 10 digits.';
+    if (control.errors['phone']) return 'Enter a valid 10-digit US phone number, e.g. (732) 555-0142.';
     if (control.errors['passwordLetter']) return 'Include at least one letter.';
     if (control.errors['passwordNumber']) return 'Include at least one number.';
     return `${label} is invalid.`;

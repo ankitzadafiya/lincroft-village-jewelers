@@ -30,11 +30,23 @@
           [emailBody]="emailBodyText()" />
       </aside>
 
-      <form class="cj-form" [formGroup]="form" (ngSubmit)="submit()">
+      <form class="cj-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="form-grid">
-      <div class="field"><label for="cj-name">Name</label><input id="cj-name" formControlName="name" autocomplete="name" /></div>
-      <div class="field"><label for="cj-email">Email</label><input id="cj-email" type="email" formControlName="email" autocomplete="email" /></div>
-      <div class="field"><label for="cj-phone">Phone</label><input id="cj-phone" type="tel" formControlName="phone" autocomplete="tel" /></div>
+      <div class="field">
+        <label for="cj-name">Name</label>
+        <input id="cj-name" formControlName="name" autocomplete="name" maxlength="80" />
+        <app-field-error [control]="form.controls.name" label="Name" />
+      </div>
+      <div class="field">
+        <label for="cj-email">Email</label>
+        <input id="cj-email" type="email" inputmode="email" formControlName="email" autocomplete="email" maxlength="254" />
+        <app-field-error [control]="form.controls.email" label="Email" />
+      </div>
+      <div class="field">
+        <label for="cj-phone">Phone</label>
+        <input id="cj-phone" formControlName="phone" appUsPhone />
+        <app-field-error [control]="form.controls.phone" label="Phone" />
+      </div>
         <div class="field">
           <label>Jewelry type</label>
           <p-select
@@ -57,19 +69,35 @@
             styleClass="w-full"
             [showClear]="false" />
         </div>
-      <div class="field"><label>Gemstone / diamond</label><input formControlName="gemstone" placeholder="Optional" /></div>
-      <div class="field"><label>Budget</label><input formControlName="budget" placeholder="Optional" /></div>
-      <div class="field full"><label for="cj-desc">Describe the piece</label><textarea id="cj-desc" formControlName="description" rows="5"></textarea></div>
+      <div class="field">
+        <label>Gemstone / diamond <span class="opt-tag">optional</span></label>
+        <input formControlName="gemstone" placeholder="e.g. 1.5 ct oval lab-grown" maxlength="120" />
+        <app-field-error [control]="form.controls.gemstone" label="Gemstone" />
+      </div>
+      <div class="field">
+        <label>Budget <span class="opt-tag">optional</span></label>
+        <input formControlName="budget" placeholder="e.g. $3,000 – $5,000" maxlength="60" />
+        <app-field-error [control]="form.controls.budget" label="Budget" />
+      </div>
+      <div class="field full">
+        <label for="cj-desc">Describe the piece</label>
+        <textarea id="cj-desc" formControlName="description" rows="5" maxlength="2000"></textarea>
+        <app-field-error [control]="form.controls.description" label="Description" />
+      </div>
       <div class="field full refs">
-        <label>Reference image URLs</label>
+        <label>Reference image URLs <span class="opt-tag">optional</span></label>
         <p class="hint">Paste public photo links (Instagram, Pinterest, Google Drive, etc.).</p>
         <div class="url-list">
           @for (url of referenceUrls(); track $index) {
             <div class="url-row">
               <input
                 type="url"
+                inputmode="url"
                 [value]="url"
                 placeholder="https://"
+                maxlength="500"
+                [style.border-color]="badUrl($index) ? '#d92d20' : null"
+                (blur)="touchUrl($index)"
                 (input)="updateReferenceUrl($index, $event)" />
               <button
                 type="button"
@@ -81,11 +109,16 @@
             </div>
           }
         </div>
-        <button type="button" class="add-link" (click)="addReferenceUrl()">+ Add another link</button>
+        @if (anyBadUrl()) {
+          <span class="field-error" role="alert">Each link must be a full web address starting with https://</span>
+        }
+        @if (referenceUrls().length < maxUrls) {
+          <button type="button" class="add-link" (click)="addReferenceUrl()">+ Add another link</button>
+        }
       </div>
     </div>
     <div class="form-actions">
-      <button class="cj-btn" type="submit">Request a custom design</button>
+      <button class="cj-btn" type="submit" [disabled]="sending()">{{ sending() ? 'Sending…' : 'Request a custom design' }}</button>
     </div>
   </form>
     </div>

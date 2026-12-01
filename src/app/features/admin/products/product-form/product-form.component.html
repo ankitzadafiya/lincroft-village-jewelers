@@ -3,7 +3,7 @@
     <p class="muted">Loading product…</p>
   }
 
-  <form [formGroup]="form" (ngSubmit)="save()">
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
     <section class="block">
       <header class="block-head">
         <p class="eyebrow">Details</p>
@@ -13,14 +13,17 @@
         <div class="field">
           <label for="sku">SKU</label>
           <input pInputText id="sku" formControlName="sku" class="w-full" />
+          <app-field-error [control]="form.controls.sku" label="SKU" />
         </div>
         <div class="field">
           <label for="name">Name</label>
           <input pInputText id="name" formControlName="name" class="w-full" />
+          <app-field-error [control]="form.controls.name" label="Name" />
         </div>
         <div class="field">
           <label for="slug">Slug</label>
           <input pInputText id="slug" formControlName="slug" placeholder="optional" class="w-full" />
+          <app-field-error [control]="form.controls.slug" label="Slug" />
         </div>
         <div class="field">
           <label for="categoryId">Category</label>
@@ -33,6 +36,7 @@
             placeholder="Select category"
             styleClass="w-full"
             [showClear]="false" />
+          <app-field-error [control]="form.controls.categoryId" label="Category" />
         </div>
         <div class="field">
           <label for="subcategoryId">Subcategory</label>
@@ -49,6 +53,7 @@
         <div class="field">
           <label for="brandName">Brand</label>
           <input pInputText id="brandName" formControlName="brandName" placeholder="Shown on product cards" class="w-full" />
+          <app-field-error [control]="form.controls.brandName" label="Brand" />
         </div>
         <div class="field">
           <label for="designerId">Designer</label>
@@ -65,6 +70,7 @@
         <div class="field">
           <label for="price">Price</label>
           <p-inputNumber inputId="price" formControlName="price" mode="currency" currency="USD" locale="en-US" styleClass="w-full" inputStyleClass="w-full" />
+          <app-field-error [control]="form.controls.price" label="Price" />
           @if (enabledKarats().length) {
             <small class="field-note">Karat prices are on — the default karat's price is used instead.</small>
           }
@@ -72,6 +78,7 @@
         <div class="field">
           <label for="compareAtPrice">Compare-at price</label>
           <p-inputNumber inputId="compareAtPrice" formControlName="compareAtPrice" mode="currency" currency="USD" locale="en-US" styleClass="w-full" inputStyleClass="w-full" />
+          <app-field-error [control]="form.controls.compareAtPrice" label="Compare-at price" />
         </div>
         <div class="field">
           <label for="status">Status</label>
@@ -105,6 +112,7 @@
           <div class="desc-editor" [class.with-preview]="showPreview()">
             <div class="desc-input">
               <textarea pTextarea id="description" formControlName="description" rows="16" class="w-full"></textarea>
+              <app-field-error [control]="form.controls.description" label="Description" />
               <details class="desc-help">
                 <summary>How to format the description</summary>
                 <ul>

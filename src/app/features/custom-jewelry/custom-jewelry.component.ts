@@ -6,10 +6,14 @@ import { SeoService } from '../../core/services/seo.service';
 import { ToastService } from '../../core/services/toast.service';
 import { RingJourneyComponent } from '../../shared/components/ring-journey/ring-journey.component';
 import { ContactActionsComponent } from '../../shared/components/contact-actions/contact-actions.component';
+import { FieldErrorComponent } from '../../shared/components/field-error/field-error.component';
+import { UsPhoneDirective } from '../../shared/directives/us-phone.directive';
+import { emailAddress, personName } from '../../core/utils/auth-validation';
+import { formatUsPhone, optionalText, optionalUrl, requiredText, usPhone } from '../../core/utils/form-validators';
 
 @Component({
   selector: 'app-custom-jewelry',
-  imports: [ReactiveFormsModule, SelectModule, RingJourneyComponent, ContactActionsComponent],
+  imports: [ReactiveFormsModule, SelectModule, RingJourneyComponent, ContactActionsComponent, FieldErrorComponent, UsPhoneDirective],
   templateUrl: './custom-jewelry.component.html',
   styleUrl: './custom-jewelry.component.scss'
 })
@@ -42,16 +46,41 @@ export class CustomJewelryComponent {
     { label: 'Undecided', value: 'Undecided' }
   ];
 
+  readonly sending = signal(false);
+  readonly maxUrls = 6;
+  /** Reference-link rows the visitor has left (errors show only after that). */
+  private readonly touchedUrls = signal<Set<number>>(new Set());
+  private readonly submitted = signal(false);
+
   readonly form = this.fb.nonNullable.group({
-    name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-    phone: ['', Validators.required],
+    name: ['', [personName]],
+    email: ['', [emailAddress]],
+    phone: ['', [usPhone]],
     jewelryType: ['Engagement ring', Validators.required],
     preferredMetal: ['Yellow gold'],
-    gemstone: [''],
-    budget: [''],
-    description: ['', Validators.required]
+    gemstone: ['', [optionalText(120)]],
+    budget: ['', [optionalText(60)]],
+    description: ['', [requiredText(10, 2000)]]
   });
+
+  private validUrl(url: string): boolean {
+    const v = url.trim();
+    if (!v) return true;
+    return optionalUrl()({ value: v } as never) === null;
+  }
+
+  badUrl(index: number): boolean {
+    const url = this.referenceUrls()[index] ?? '';
+    return (this.submitted() || this.touchedUrls().has(index)) && !this.validUrl(url);
+  }
+
+  anyBadUrl(): boolean {
+    return this.referenceUrls().some((_, i) => this.badUrl(i));
+  }
+
+  touchUrl(index: number): void {
+    this.touchedUrls.update(s => new Set(s).add(index));
+  }
 
   constructor() {
     const seo = inject(SeoService);
@@ -73,6 +102,7 @@ export class CustomJewelryComponent {
   }
 
   addReferenceUrl(): void {
+    if (this.referenceUrls().length >= this.maxUrls) return;
     this.referenceUrls.update(urls => [...urls, '']);
   }
 
@@ -86,28 +116,40 @@ export class CustomJewelryComponent {
   }
 
   submit(): void {
-    if (this.form.invalid) {
+    this.submitted.set(true);
+    if (this.form.invalid || this.anyBadUrl()) {
       this.form.markAllAsTouched();
+      this.toast.error('Please check the highlighted fields.');
       return;
     }
     const v = this.form.getRawValue();
+    this.sending.set(true);
     this.content.customJewelry({
-      name: v.name,
-      email: v.email,
-      phone: v.phone,
+      name: v.name.trim(),
+      email: v.email.trim().toLowerCase(),
+      phone: formatUsPhone(v.phone),
       jewelryType: v.jewelryType,
       preferredMetal: v.preferredMetal || undefined,
-      gemstone: v.gemstone || undefined,
-      budget: v.budget || undefined,
-      description: v.description || undefined,
+      gemstone: v.gemstone.trim() || undefined,
+      budget: v.budget.trim() || undefined,
+      description: v.description.trim() || undefined,
       referenceImageUrls: this.referenceUrls().map(url => url.trim()).filter(Boolean)
     }).subscribe({
       next: res => {
-        this.toast.success(res.message, 'Request received');
-        this.form.reset({ jewelryType: 'Engagement ring', preferredMetal: 'Yellow gold' });
+        this.sending.set(false);
+        this.toast.success(res.message || 'We will be in touch within one business day.', 'Request received');
+        this.form.reset({
+          name: '', email: '', phone: '', jewelryType: 'Engagement ring', preferredMetal: 'Yellow gold',
+          gemstone: '', budget: '', description: ''
+        });
         this.referenceUrls.set(['']);
+        this.touchedUrls.set(new Set());
+        this.submitted.set(false);
       },
-      error: err => this.toast.error(err.error?.message || 'Unable to send the request.')
+      error: err => {
+        this.sending.set(false);
+        this.toast.error(err.error?.message || 'Unable to send the request. Please try again.');
+      }
     });
   }
 

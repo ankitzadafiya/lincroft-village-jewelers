@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { emailAddress } from '../../../core/utils/auth-validation';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { STORE_TOP_CATEGORIES } from '../../../core/catalog/store-categories';
@@ -36,7 +37,8 @@ export class FooterComponent {
   private readonly toast = inject(ToastService);
   private readonly sanitizer = inject(DomSanitizer);
 
-  readonly email = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] });
+  // emailAddress also rejects "name@host" without a domain ending (Validators.email allows it)
+  readonly email = new FormControl('', { nonNullable: true, validators: [emailAddress] });
   readonly submitting = signal(false);
   readonly year = new Date().getFullYear();
   readonly shopLinks = STORE_TOP_CATEGORIES;
@@ -82,7 +84,7 @@ export class FooterComponent {
       return;
     }
     this.submitting.set(true);
-    this.content.newsletter({ email: this.email.value }).subscribe({
+    this.content.newsletter({ email: this.email.value.trim().toLowerCase() }).subscribe({
       next: res => {
         this.submitting.set(false);
         this.toast.success(res.message, 'Welcome');

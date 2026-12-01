@@ -1,5 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { LoginRequest, RegisterRequest, StaffRole, AdminUserCreateRequest, AdminUserUpdateRequest } from '../models';
+import { formatUsPhone, usPhoneDigits } from './form-validators';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -19,12 +20,11 @@ export function personName(control: AbstractControl): ValidationErrors | null {
   return null;
 }
 
+/** Optional US phone (10 digits, optional +1). Same rules as form-validators.optionalUsPhone. */
 export function optionalPhone(control: AbstractControl): ValidationErrors | null {
   const value = String(control.value ?? '').trim();
   if (!value) return null;
-  const digits = value.replace(/\D/g, '');
-  if (digits.length < 10 || digits.length > 15) return { phone: true };
-  if (!/^[+]?[\d\s().-]+$/.test(value)) return { phone: true };
+  if (!/^[+\d\s().-]+$/.test(value) || !usPhoneDigits(value)) return { phone: true };
   return null;
 }
 
@@ -62,7 +62,7 @@ export function registerPayload(value: {
   password: string;
   confirmPassword?: string;
 }): RegisterRequest {
-  const phone = value.phone?.trim();
+  const phone = value.phone?.trim() ? formatUsPhone(value.phone) : '';
   const payload: RegisterRequest = {
     name: String(value.name ?? '').trim(),
     email: String(value.email ?? '').trim().toLowerCase(),
@@ -96,7 +96,7 @@ export function adminUserPayload(value: {
   permissions?: string[];
   confirmPassword?: string;
 }): AdminUserCreateRequest {
-  const phone = value.phone?.trim();
+  const phone = value.phone?.trim() ? formatUsPhone(value.phone) : '';
   const payload: AdminUserCreateRequest = {
     name: String(value.name ?? '').trim(),
     email: String(value.email ?? '').trim().toLowerCase(),
@@ -116,7 +116,7 @@ export function adminUserUpdatePayload(value: {
   password?: string;
   confirmPassword?: string;
 }): AdminUserUpdateRequest {
-  const phone = value.phone?.trim();
+  const phone = value.phone?.trim() ? formatUsPhone(value.phone) : '';
   const password = value.password?.trim();
   const payload: AdminUserUpdateRequest = {
     name: String(value.name ?? '').trim(),

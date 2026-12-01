@@ -20,10 +20,11 @@ import {
   staffPassword
 } from '../../../core/utils/auth-validation';
 import { AppIconComponent } from '../../../shared/icons/lvj-icons';
+import { UsPhoneDirective } from '../../../shared/directives/us-phone.directive';
 
 @Component({
   selector: 'app-admin-users',
-  imports: [ReactiveFormsModule, DatePipe, TitleCasePipe, AppIconComponent],
+  imports: [ReactiveFormsModule, DatePipe, TitleCasePipe, AppIconComponent, UsPhoneDirective],
   templateUrl: './users.component.html',
   styleUrl: './users.component.scss'
 })
@@ -92,7 +93,7 @@ export class AdminUsersComponent implements OnInit {
     if (control.errors['email']) return 'Enter a valid email address.';
     if (control.errors['minlength']) return `${label} must be at least ${control.errors['minlength'].requiredLength} characters.`;
     if (control.errors['name']) return 'Use letters, spaces, hyphen, or apostrophe only.';
-    if (control.errors['phone']) return 'Enter a valid phone number with at least 10 digits.';
+    if (control.errors['phone']) return 'Enter a valid 10-digit US phone number, e.g. (732) 555-0142.';
     return `${label} is invalid.`;
   }
 
@@ -139,12 +140,22 @@ export class AdminUsersComponent implements OnInit {
     this.create();
   }
 
+  /** Staff must be able to do at least one thing in the admin. */
+  private permissionsMissing(): boolean {
+    if (this.isStaff() && this.selectedPermissions().length === 0) {
+      this.formError.set('Choose at least one area this staff member can manage.');
+      return true;
+    }
+    return false;
+  }
+
   create(): void {
     this.formError.set('');
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
+    if (this.permissionsMissing()) return;
     const value = this.form.getRawValue();
     const payload = adminUserPayload({
       ...value,
@@ -175,6 +186,7 @@ export class AdminUsersComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
+    if (this.permissionsMissing()) return;
     const value = this.form.getRawValue();
     if (value.password && value.password !== value.confirmPassword) {
       this.form.controls.confirmPassword.markAsTouched();

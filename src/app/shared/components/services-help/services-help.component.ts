@@ -23,7 +23,17 @@ interface HelpItem {
   imageUrl: string;
 }
 
-/** Which animated scene illustrates each service (by slug). */
+/** Video clip (public/videos/services/{name}.mp4 + .jpg poster) per service slug. */
+const CLIPS: Record<string, string> = {
+  'jewelry-repair': 'repair',
+  'gold-buying': 'gold',
+  'watch-repair': 'watch',
+  'jewelry-appraisal': 'appraisal',
+  'battery-links': 'battery',
+  'estate-consulting': 'estate'
+};
+
+/** Drawn scene used only if a clip cannot load. */
 const SCENES: Record<string, ServiceSceneKind> = {
   'jewelry-repair': 'repair',
   'gold-buying': 'gold',
@@ -86,13 +96,36 @@ const FALLBACK: HelpItem[] = [
 
       <div class="container grid">
         <!-- Animated stage -->
-        <div class="stage">
+        <div class="stage" [class.media]="!failed()">
+          @if (!failed()) {
+            <div class="stage-media" aria-hidden="true">
+              @for (key of [sceneKey()]; track key) {
+                @if (playVideo()) {
+                  <video
+                    class="stage-video"
+                    [src]="clipOf(items()[active()]) + '.mp4'"
+                    [poster]="clipOf(items()[active()]) + '.jpg'"
+                    [muted]="true"
+                    playsinline
+                    autoplay
+                    preload="auto"
+                    disablepictureinpicture
+                    (loadedmetadata)="startVideo($event)"
+                    (error)="markFailed()"></video>
+                } @else {
+                  <img class="stage-video" [src]="clipOf(items()[active()]) + '.jpg'" alt="" (error)="markFailed()" />
+                }
+              }
+            </div>
+          }
           <div class="stage-top">
             <span class="stage-step">Step {{ pad(active() + 1) }} <span>/ {{ pad(items().length) }}</span></span>
           </div>
           <div class="stage-art">
-            @for (key of [sceneKey()]; track key) {
-              <app-service-scene [kind]="sceneOf(items()[active()])" [duration]="intervalMs / 1000" />
+            @if (failed()) {
+              @for (key of [sceneKey()]; track key) {
+                <app-service-scene [kind]="sceneOf(items()[active()])" [duration]="intervalMs / 1000" />
+              }
             }
           </div>
           @if (items()[active()]; as current) {
@@ -240,6 +273,75 @@ const FALLBACK: HelpItem[] = [
       height: 22%;
       z-index: -1;
       background: radial-gradient(ellipse at center, rgba(159, 192, 230, 0.18), transparent 70%);
+    }
+
+    /* ── Video clip layer (fills the card, text sits on top) ── */
+    /* Whole 16:9 clip on top (nothing cropped or covered), title + progress in a strip below */
+    .stage.media {
+      aspect-ratio: auto;
+      grid-template-rows: auto auto auto;
+      gap: 0;
+      padding: 0;
+      background: #081831;
+    }
+
+    .stage.media::after {
+      display: none;
+    }
+
+    .stage-media {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #0b1c38;
+    }
+
+    .stage.media .stage-top {
+      position: absolute;
+      top: clamp(0.9rem, 1.6vw, 1.3rem);
+      left: clamp(1rem, 1.8vw, 1.5rem);
+      z-index: 1;
+    }
+
+    .stage.media .stage-art {
+      display: none;
+    }
+
+    .stage.media .stage-title {
+      padding: clamp(0.9rem, 1.5vw, 1.2rem) 1.25rem 0;
+    }
+
+    .stage.media .segments {
+      padding: 0.75rem clamp(1rem, 1.8vw, 1.5rem) clamp(1rem, 1.6vw, 1.3rem);
+    }
+
+    .stage-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: media-in 0.7s ease;
+    }
+
+    /* soft fade only at the very top (step label) and a thin blend into the strip */
+    .stage-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(8, 24, 49, 0.5) 0%, rgba(8, 24, 49, 0) 16%),
+        linear-gradient(0deg, rgba(8, 24, 49, 0.7) 0%, rgba(8, 24, 49, 0) 7%);
+    }
+
+    @keyframes media-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .stage-title {
+      text-shadow: 0 2px 12px rgba(8, 24, 49, 0.6);
     }
 
     .stage-top {
@@ -521,7 +623,7 @@ const FALLBACK: HelpItem[] = [
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .body, .text, .title, .bar, .cta::before, .stage-art app-service-scene {
+      .body, .text, .title, .bar, .cta::before, .stage-art app-service-scene, .stage-video {
         transition: none;
         animation: none;
       }
@@ -534,12 +636,18 @@ const FALLBACK: HelpItem[] = [
 export class ServicesHelpComponent implements OnInit, OnDestroy {
   private readonly content = inject(ContentService);
   private readonly host = inject(ElementRef<HTMLElement>);
-  readonly intervalMs = 4000;
+  /** Each clip is ~7.9s, so every step plays its whole clip once. */
+  readonly intervalMs = 7900;
 
   readonly showLink = input(true);
   readonly active = signal(0);
   readonly items = signal<HelpItem[]>(FALLBACK);
   readonly tick = signal(0);
+  /** Section is on screen: clips only play (and download) while visible. */
+  readonly inView = signal(false);
+  /** A clip failed to load: fall back to the drawn scenes. */
+  readonly failed = signal(false);
+  readonly playVideo = computed(() => this.inView() && !this.reducedMotion());
 
   private timer: ReturnType<typeof setTimeout> | null = null;
   private hoverTimer: ReturnType<typeof setTimeout> | null = null;
@@ -573,6 +681,21 @@ export class ServicesHelpComponent implements OnInit, OnDestroy {
 
   /** Changes on every step change so the scene restarts from its first frame. */
   readonly sceneKey = computed(() => this.active());
+
+  clipOf(item: HelpItem | undefined): string {
+    return '/videos/services/' + ((item && CLIPS[item.id]) || 'repair');
+  }
+
+  /** Muted autoplay can be blocked by some browsers; start it explicitly. */
+  startVideo(e: Event): void {
+    const v = e.target as HTMLVideoElement;
+    v.muted = true;
+    v.play().catch(() => { /* poster stays visible */ });
+  }
+
+  markFailed(): void {
+    this.failed.set(true);
+  }
 
   sceneOf(item: HelpItem | undefined): ServiceSceneKind {
     return (item && SCENES[item.id]) || 'repair';
@@ -621,12 +744,14 @@ export class ServicesHelpComponent implements OnInit, OnDestroy {
   private watchVisibility(): void {
     if (typeof IntersectionObserver === 'undefined') {
       this.visible = true;
+      this.inView.set(true);
       this.startCycle();
       return;
     }
     this.observer = new IntersectionObserver(
       ([entry]) => {
         this.visible = entry.isIntersecting;
+        this.inView.set(this.visible);
         if (this.visible && !this.seen) {
           // First arrival: always start the story at step 1
           this.seen = true;

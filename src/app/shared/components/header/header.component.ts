@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, NgZone, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, NgZone, OnDestroy, OnInit, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ImgFallbackDirective } from '../../directives/img-fallback.directive';
@@ -76,6 +76,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
   readonly mobileOpen = signal(false);
   readonly searchOpen = signal(false);
   readonly promoOpen = signal(true);
+  /** Freeze the page behind the mobile menu / search panel while they are open. */
+  private readonly scrollLock = effect(() => {
+    document.documentElement.classList.toggle('lvj-scroll-lock', this.mobileOpen() || this.searchOpen());
+  });
   readonly megaKey = signal<string | null>(null);
   readonly results = signal<ProductListItem[]>([]);
   readonly searching = signal(false);
@@ -123,6 +127,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    document.documentElement.classList.remove('lvj-scroll-lock');
     window.removeEventListener('scroll', this.onScrollEvent);
     this.clearTimers();
   }
@@ -193,6 +198,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    // Escape closes the search panel / mobile menu (and releases the scroll lock)
+    if (this.searchOpen() || this.mobileOpen()) {
+      this.searchOpen.set(false);
+      this.mobileOpen.set(false);
+      return;
+    }
     const open = this.megaKey();
     if (!open) return;
     this.closeNow();

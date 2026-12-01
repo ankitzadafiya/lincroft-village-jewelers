@@ -48,7 +48,7 @@
 
       <div class="field" [class.invalid]="invalid(form.controls.phone)">
         <label for="staff-phone">Phone <span class="opt">optional</span></label>
-        <input id="staff-phone" formControlName="phone" type="tel" maxlength="20" />
+        <input id="staff-phone" formControlName="phone" appUsPhone />
         @if (invalid(form.controls.phone)) {
           <span class="error">{{ message(form.controls.phone, 'Phone') }}</span>
         }

@@ -103,6 +103,7 @@ import { BulkEditComponent } from '../bulk-edit/bulk-edit.component';
     </div>
 
     <p-dialog
+      [blockScroll]="true"
       [header]="editingId() ? 'Edit product' : 'New product'"
       [visible]="formOpen()"
       (visibleChange)="onDialogVisible($event)"
@@ -124,6 +125,7 @@ import { BulkEditComponent } from '../bulk-edit/bulk-edit.component';
     </p-dialog>
 
     <p-dialog
+      [blockScroll]="true"
       header="Bulk edit products"
       [visible]="bulkOpen()"
       (visibleChange)="bulkOpen.set($event)"

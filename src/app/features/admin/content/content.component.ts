@@ -1,15 +1,19 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Observable } from 'rxjs';
+import { ConfirmationService } from 'primeng/api';
 import { HomeContent, InstagramPost, ServiceOffering, Testimonial } from '../../../core/models';
 import { ContentService } from '../../../core/services/content.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { optionalSlug, optionalText, optionalUrl, requiredText, requiredUrl, wholeNumber } from '../../../core/utils/form-validators';
+import { FieldErrorComponent } from '../../../shared/components/field-error/field-error.component';
 import { AppIconComponent } from '../../../shared/icons/lvj-icons';
 
 type ContentTab = 'home' | 'testimonials' | 'services' | 'instagram';
 
 @Component({
   selector: 'app-admin-content',
-  imports: [ReactiveFormsModule, AppIconComponent],
+  imports: [ReactiveFormsModule, AppIconComponent, FieldErrorComponent],
   template: `
     <div class="admin-page">
       <h1>Content</h1>
@@ -21,36 +25,86 @@ type ContentTab = 'home' | 'testimonials' | 'services' | 'instagram';
       </nav>
 
       @if (tab() === 'home') {
-        <form [formGroup]="homeForm" (ngSubmit)="saveHome()">
+        <form [formGroup]="homeForm" (ngSubmit)="saveHome()" novalidate>
           <div class="form-grid">
-            <div class="field"><label>Hero eyebrow</label><input formControlName="heroEyebrow" /></div>
-            <div class="field full"><label>Hero title</label><input formControlName="heroTitle" /></div>
-            <div class="field full"><label>Hero subtitle</label><textarea formControlName="heroSubtitle"></textarea></div>
-            <div class="field full"><label>Hero image URL</label><input formControlName="heroImage" /></div>
-            <div class="field full"><label>About excerpt</label><textarea formControlName="aboutExcerpt"></textarea></div>
+            <div class="field">
+              <label>Hero eyebrow <span class="opt-tag">optional</span></label>
+              <input formControlName="heroEyebrow" maxlength="60" />
+              <app-field-error [control]="homeForm.controls.heroEyebrow" label="Hero eyebrow" />
+            </div>
+            <div class="field full">
+              <label>Hero title <span class="opt-tag">optional</span></label>
+              <input formControlName="heroTitle" maxlength="120" />
+              <app-field-error [control]="homeForm.controls.heroTitle" label="Hero title" />
+            </div>
+            <div class="field full">
+              <label>Hero subtitle <span class="opt-tag">optional</span></label>
+              <textarea formControlName="heroSubtitle" maxlength="300"></textarea>
+              <app-field-error [control]="homeForm.controls.heroSubtitle" label="Hero subtitle" />
+            </div>
+            <div class="field full">
+              <label>Hero image URL <span class="opt-tag">optional</span></label>
+              <input formControlName="heroImage" inputmode="url" placeholder="https://… or /images/…" />
+              <app-field-error [control]="homeForm.controls.heroImage" label="Hero image URL" />
+            </div>
+            <div class="field full">
+              <label>About excerpt <span class="opt-tag">optional</span></label>
+              <textarea formControlName="aboutExcerpt" maxlength="600"></textarea>
+              <app-field-error [control]="homeForm.controls.aboutExcerpt" label="About excerpt" />
+            </div>
           </div>
-          <button class="btn" type="submit">Save home content</button>
+          <div class="form-actions">
+            <button class="btn" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save home content' }}</button>
+          </div>
         </form>
       }
 
       @if (tab() === 'testimonials') {
-        <form [formGroup]="testimonialForm" (ngSubmit)="saveTestimonial()">
+        <form [formGroup]="testimonialForm" (ngSubmit)="saveTestimonial()" novalidate>
+          <div class="form-head">
+            <p class="eyebrow">{{ testimonialId ? 'Editing testimonial' : 'New testimonial' }}</p>
+            @if (testimonialId) {
+              <button type="button" class="btn btn-ghost btn-sm" (click)="resetTestimonial()">Cancel edit</button>
+            }
+          </div>
           <div class="form-grid">
-            <div class="field"><label>Name</label><input formControlName="name" /></div>
-            <div class="field"><label>Location</label><input formControlName="location" /></div>
-            <div class="field"><label>Rating</label><input type="number" min="1" max="5" formControlName="rating" /></div>
-            <div class="field"><label>Sort</label><input type="number" formControlName="sortOrder" /></div>
-            <div class="field full"><label>Quote</label><textarea formControlName="quote"></textarea></div>
+            <div class="field">
+              <label>Name</label>
+              <input formControlName="name" maxlength="60" />
+              <app-field-error [control]="testimonialForm.controls.name" label="Name" />
+            </div>
+            <div class="field">
+              <label>Location <span class="opt-tag">optional</span></label>
+              <input formControlName="location" maxlength="60" placeholder="e.g. Holmdel, NJ" />
+              <app-field-error [control]="testimonialForm.controls.location" label="Location" />
+            </div>
+            <div class="field">
+              <label>Rating (1–5)</label>
+              <input type="number" min="1" max="5" step="1" formControlName="rating" />
+              <app-field-error [control]="testimonialForm.controls.rating" label="Rating" />
+            </div>
+            <div class="field">
+              <label>Sort</label>
+              <input type="number" min="0" step="1" formControlName="sortOrder" />
+              <app-field-error [control]="testimonialForm.controls.sortOrder" label="Sort" />
+            </div>
+            <div class="field full">
+              <label>Quote</label>
+              <textarea formControlName="quote" maxlength="600"></textarea>
+              <app-field-error [control]="testimonialForm.controls.quote" label="Quote" />
+            </div>
             <div class="field full checks">
               <label class="check"><input type="checkbox" formControlName="active" /> Active</label>
             </div>
           </div>
-          <button class="btn" type="submit">{{ testimonialId ? 'Update' : 'Create' }} testimonial</button>
+          <div class="form-actions">
+            <button class="btn" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : (testimonialId ? 'Update' : 'Create') + ' testimonial' }}</button>
+          </div>
         </form>
         <table>
           <tr><th>Name</th><th>Rating</th><th>Status</th><th></th></tr>
           @for (row of testimonials(); track row.id) {
-            <tr>
+            <tr [class.editing]="testimonialId === row.id">
               <td>{{ row.name }}</td>
               <td>{{ row.rating }}</td>
               <td>{{ row.active ? 'Active' : 'Hidden' }}</td>
@@ -70,24 +124,56 @@ type ContentTab = 'home' | 'testimonials' | 'services' | 'instagram';
       }
 
       @if (tab() === 'services') {
-        <form [formGroup]="serviceForm" (ngSubmit)="saveService()">
+        <form [formGroup]="serviceForm" (ngSubmit)="saveService()" novalidate>
+          <div class="form-head">
+            <p class="eyebrow">{{ serviceId ? 'Editing service' : 'New service' }}</p>
+            @if (serviceId) {
+              <button type="button" class="btn btn-ghost btn-sm" (click)="resetService()">Cancel edit</button>
+            }
+          </div>
           <div class="form-grid">
-            <div class="field"><label>Title</label><input formControlName="title" /></div>
-            <div class="field"><label>Slug</label><input formControlName="slug" placeholder="optional" /></div>
-            <div class="field"><label>Sort</label><input type="number" formControlName="sortOrder" /></div>
-            <div class="field full"><label>Summary</label><input formControlName="summary" /></div>
-            <div class="field full"><label>Description</label><textarea formControlName="description"></textarea></div>
-            <div class="field full"><label>Image URL</label><input formControlName="imageUrl" /></div>
+            <div class="field">
+              <label>Title</label>
+              <input formControlName="title" maxlength="80" />
+              <app-field-error [control]="serviceForm.controls.title" label="Title" />
+            </div>
+            <div class="field">
+              <label>Slug <span class="opt-tag">optional</span></label>
+              <input formControlName="slug" maxlength="100" placeholder="auto from title" />
+              <app-field-error [control]="serviceForm.controls.slug" label="Slug" />
+            </div>
+            <div class="field">
+              <label>Sort</label>
+              <input type="number" min="0" step="1" formControlName="sortOrder" />
+              <app-field-error [control]="serviceForm.controls.sortOrder" label="Sort" />
+            </div>
+            <div class="field full">
+              <label>Summary <span class="opt-tag">optional</span></label>
+              <input formControlName="summary" maxlength="160" />
+              <app-field-error [control]="serviceForm.controls.summary" label="Summary" />
+            </div>
+            <div class="field full">
+              <label>Description <span class="opt-tag">optional</span></label>
+              <textarea formControlName="description" maxlength="1500"></textarea>
+              <app-field-error [control]="serviceForm.controls.description" label="Description" />
+            </div>
+            <div class="field full">
+              <label>Image URL <span class="opt-tag">optional</span></label>
+              <input formControlName="imageUrl" inputmode="url" placeholder="https://… or /images/…" />
+              <app-field-error [control]="serviceForm.controls.imageUrl" label="Image URL" />
+            </div>
             <div class="field full checks">
               <label class="check"><input type="checkbox" formControlName="active" /> Active</label>
             </div>
           </div>
-          <button class="btn" type="submit">{{ serviceId ? 'Update' : 'Create' }} service</button>
+          <div class="form-actions">
+            <button class="btn" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : (serviceId ? 'Update' : 'Create') + ' service' }}</button>
+          </div>
         </form>
         <table>
           <tr><th>Title</th><th>Slug</th><th>Status</th><th></th></tr>
           @for (row of services(); track row.id) {
-            <tr>
+            <tr [class.editing]="serviceId === row.id">
               <td>{{ row.title }}</td>
               <td>{{ row.slug }}</td>
               <td>{{ row.active ? 'Active' : 'Hidden' }}</td>
@@ -107,22 +193,46 @@ type ContentTab = 'home' | 'testimonials' | 'services' | 'instagram';
       }
 
       @if (tab() === 'instagram') {
-        <form [formGroup]="instagramForm" (ngSubmit)="saveInstagram()">
+        <form [formGroup]="instagramForm" (ngSubmit)="saveInstagram()" novalidate>
+          <div class="form-head">
+            <p class="eyebrow">{{ instagramId ? 'Editing post' : 'New post' }}</p>
+            @if (instagramId) {
+              <button type="button" class="btn btn-ghost btn-sm" (click)="resetInstagram()">Cancel edit</button>
+            }
+          </div>
           <div class="form-grid">
-            <div class="field full"><label>Image URL</label><input formControlName="imageUrl" /></div>
-            <div class="field"><label>Alt</label><input formControlName="alt" /></div>
-            <div class="field"><label>Link</label><input formControlName="href" /></div>
-            <div class="field"><label>Sort</label><input type="number" formControlName="sortOrder" /></div>
+            <div class="field full">
+              <label>Image URL</label>
+              <input formControlName="imageUrl" inputmode="url" placeholder="https://… or /images/…" />
+              <app-field-error [control]="instagramForm.controls.imageUrl" label="Image URL" />
+            </div>
+            <div class="field">
+              <label>Alt text <span class="opt-tag">optional</span></label>
+              <input formControlName="alt" maxlength="140" placeholder="What the photo shows" />
+              <app-field-error [control]="instagramForm.controls.alt" label="Alt text" />
+            </div>
+            <div class="field">
+              <label>Link <span class="opt-tag">optional</span></label>
+              <input formControlName="href" inputmode="url" placeholder="https://instagram.com/p/…" />
+              <app-field-error [control]="instagramForm.controls.href" label="Link" />
+            </div>
+            <div class="field">
+              <label>Sort</label>
+              <input type="number" min="0" step="1" formControlName="sortOrder" />
+              <app-field-error [control]="instagramForm.controls.sortOrder" label="Sort" />
+            </div>
             <div class="field full checks">
               <label class="check"><input type="checkbox" formControlName="active" /> Active</label>
             </div>
           </div>
-          <button class="btn" type="submit">{{ instagramId ? 'Update' : 'Create' }} post</button>
+          <div class="form-actions">
+            <button class="btn" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : (instagramId ? 'Update' : 'Create') + ' post' }}</button>
+          </div>
         </form>
         <table>
           <tr><th>Image</th><th>Alt</th><th>Status</th><th></th></tr>
           @for (row of instagram(); track row.id) {
-            <tr>
+            <tr [class.editing]="instagramId === row.id">
               <td>{{ row.imageUrl }}</td>
               <td>{{ row.alt }}</td>
               <td>{{ row.active ? 'Active' : 'Hidden' }}</td>
@@ -146,55 +256,59 @@ type ContentTab = 'home' | 'testimonials' | 'services' | 'instagram';
     .tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0 0 1.2rem; }
     .tabs button { background: none; border: 1px solid var(--lvj-line); padding: 0.4rem 0.8rem; cursor: pointer; }
     .tabs button.on { border-color: var(--lvj-gold-deep); color: var(--lvj-gold-deep); }
+    .form-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
     table { width: 100%; margin-top: 2rem; border-collapse: collapse; background: #fff; border-radius: var(--lvj-radius); overflow: hidden; }
     th, td { text-align: left; padding: 0.85rem 0.7rem; border-bottom: 1px solid var(--lvj-line); }
+    tr.editing { background: rgba(58, 95, 189, 0.1); }
   `]
 })
 export class AdminContentComponent implements OnInit {
   private readonly content = inject(ContentService);
   private readonly toast = inject(ToastService);
+  private readonly confirm = inject(ConfirmationService);
   private readonly fb = inject(FormBuilder);
   readonly tab = signal<ContentTab>('home');
   readonly testimonials = signal<Testimonial[]>([]);
   readonly services = signal<ServiceOffering[]>([]);
   readonly instagram = signal<InstagramPost[]>([]);
+  readonly saving = signal(false);
   testimonialId: string | null = null;
   serviceId: string | null = null;
   instagramId: string | null = null;
 
   readonly homeForm = this.fb.nonNullable.group({
-    heroEyebrow: [''],
-    heroTitle: [''],
-    heroSubtitle: [''],
-    heroImage: [''],
-    aboutExcerpt: ['']
+    heroEyebrow: ['', [optionalText(60)]],
+    heroTitle: ['', [optionalText(120)]],
+    heroSubtitle: ['', [optionalText(300)]],
+    heroImage: ['', [optionalUrl(true)]],
+    aboutExcerpt: ['', [optionalText(600)]]
   });
 
   readonly testimonialForm = this.fb.nonNullable.group({
-    name: ['', Validators.required],
-    location: [''],
-    quote: ['', Validators.required],
-    rating: [5, Validators.required],
+    name: ['', [requiredText(2, 60)]],
+    location: ['', [optionalText(60)]],
+    quote: ['', [requiredText(10, 600)]],
+    rating: [5, [wholeNumber(1, 5)]],
     active: [true],
-    sortOrder: [0]
+    sortOrder: [0, [wholeNumber(0, 9999)]]
   });
 
   readonly serviceForm = this.fb.nonNullable.group({
-    title: ['', Validators.required],
-    slug: [''],
-    summary: [''],
-    description: [''],
-    imageUrl: [''],
+    title: ['', [requiredText(2, 80)]],
+    slug: ['', [optionalSlug]],
+    summary: ['', [optionalText(160)]],
+    description: ['', [optionalText(1500)]],
+    imageUrl: ['', [optionalUrl(true)]],
     active: [true],
-    sortOrder: [0]
+    sortOrder: [0, [wholeNumber(0, 9999)]]
   });
 
   readonly instagramForm = this.fb.nonNullable.group({
-    imageUrl: ['', Validators.required],
-    alt: [''],
-    href: [''],
+    imageUrl: ['', [requiredUrl(true)]],
+    alt: ['', [optionalText(140)]],
+    href: ['', [optionalUrl()]],
     active: [true],
-    sortOrder: [0]
+    sortOrder: [0, [wholeNumber(0, 9999)]]
   });
 
   ngOnInit(): void {
@@ -203,7 +317,7 @@ export class AdminContentComponent implements OnInit {
   }
 
   private patchHome(home: HomeContent): void {
-    this.homeForm.patchValue({
+    this.homeForm.reset({
       heroEyebrow: home.heroEyebrow ?? '',
       heroTitle: home.heroTitle ?? '',
       heroSubtitle: home.heroSubtitle ?? '',
@@ -218,65 +332,105 @@ export class AdminContentComponent implements OnInit {
     this.content.adminInstagram().subscribe(list => this.instagram.set(list));
   }
 
-  saveHome(): void {
-    const v = this.homeForm.getRawValue();
-    this.content.updateHome({
-      heroEyebrow: v.heroEyebrow || undefined,
-      heroTitle: v.heroTitle || undefined,
-      heroSubtitle: v.heroSubtitle || undefined,
-      heroImage: v.heroImage || undefined,
-      aboutExcerpt: v.aboutExcerpt || undefined
-    }).subscribe({
-      next: home => {
-        this.patchHome(home);
-        this.toast.success('Home content saved');
+  /** Stops the save and shows every error when the form is not valid. */
+  private invalid(form: FormGroup): boolean {
+    if (form.valid) return false;
+    form.markAllAsTouched();
+    this.toast.error('Please check the highlighted fields.');
+    return true;
+  }
+
+  /** Runs a save request with the button disabled, then shows the result. */
+  private run<T>(req: Observable<T>, success: string, done: (res: T) => void, failure: string): void {
+    this.saving.set(true);
+    req.subscribe({
+      next: res => {
+        this.saving.set(false);
+        this.toast.success(success);
+        done(res);
       },
-      error: err => this.toast.error(err.error?.message || 'Unable to save home content.')
+      error: err => {
+        this.saving.set(false);
+        this.toast.error(err.error?.message || failure);
+      }
     });
   }
 
+  private confirmDelete(what: string, action: () => void): void {
+    this.confirm.confirm({
+      header: 'Delete?',
+      message: `Delete ${what}? This can’t be undone.`,
+      acceptLabel: 'Delete',
+      rejectLabel: 'Cancel',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: action
+    });
+  }
+
+  // ── Home ──
+  saveHome(): void {
+    if (this.invalid(this.homeForm)) return;
+    const v = this.homeForm.getRawValue();
+    this.run(this.content.updateHome({
+      heroEyebrow: v.heroEyebrow.trim() || undefined,
+      heroTitle: v.heroTitle.trim() || undefined,
+      heroSubtitle: v.heroSubtitle.trim() || undefined,
+      heroImage: v.heroImage.trim() || undefined,
+      aboutExcerpt: v.aboutExcerpt.trim() || undefined
+    }), 'Home content saved', home => this.patchHome(home), 'Unable to save home content.');
+  }
+
+  // ── Testimonials ──
   editTestimonial(row: Testimonial): void {
     this.testimonialId = row.id;
-    this.testimonialForm.patchValue(row);
+    this.testimonialForm.reset({
+      name: row.name, location: row.location ?? '', quote: row.quote,
+      rating: row.rating, active: row.active, sortOrder: row.sortOrder
+    });
+  }
+
+  resetTestimonial(): void {
+    this.testimonialId = null;
+    this.testimonialForm.reset({ name: '', location: '', quote: '', rating: 5, active: true, sortOrder: 0 });
   }
 
   saveTestimonial(): void {
+    if (this.invalid(this.testimonialForm)) return;
     const v = this.testimonialForm.getRawValue();
     const payload = {
-      name: v.name,
-      location: v.location || undefined,
-      quote: v.quote,
-      rating: v.rating,
+      name: v.name.trim(),
+      location: v.location.trim() || undefined,
+      quote: v.quote.trim(),
+      rating: Number(v.rating),
       active: v.active,
-      sortOrder: v.sortOrder
+      sortOrder: Number(v.sortOrder)
     };
+    const editing = !!this.testimonialId;
     const req = this.testimonialId
       ? this.content.updateTestimonial(this.testimonialId, payload)
       : this.content.createTestimonial(payload);
-    req.subscribe({
-      next: () => {
-        this.toast.success('Testimonial saved');
-        this.testimonialId = null;
-        this.testimonialForm.reset({ rating: 5, active: true, sortOrder: 0, name: '', location: '', quote: '' });
-        this.reloadLists();
-      },
-      error: err => this.toast.error(err.error?.message || 'Unable to save testimonial.')
-    });
+    this.run(req, editing ? 'Testimonial updated' : 'Testimonial created', () => {
+      this.resetTestimonial();
+      this.reloadLists();
+    }, 'Unable to save testimonial.');
   }
 
   removeTestimonial(row: Testimonial): void {
-    this.content.deleteTestimonial(row.id).subscribe({
-      next: () => {
-        this.toast.success('Testimonial removed');
-        this.reloadLists();
-      },
-      error: err => this.toast.error(err.error?.message || 'Unable to delete.')
-    });
+    this.confirmDelete(`the testimonial from “${row.name}”`, () =>
+      this.content.deleteTestimonial(row.id).subscribe({
+        next: () => {
+          this.toast.success('Testimonial removed');
+          if (this.testimonialId === row.id) this.resetTestimonial();
+          this.reloadLists();
+        },
+        error: err => this.toast.error(err.error?.message || 'Unable to delete.')
+      }));
   }
 
+  // ── Services ──
   editService(row: ServiceOffering): void {
     this.serviceId = row.id;
-    this.serviceForm.patchValue({
+    this.serviceForm.reset({
       title: row.title,
       slug: row.slug,
       summary: row.summary ?? '',
@@ -287,44 +441,49 @@ export class AdminContentComponent implements OnInit {
     });
   }
 
+  resetService(): void {
+    this.serviceId = null;
+    this.serviceForm.reset({ title: '', slug: '', summary: '', description: '', imageUrl: '', active: true, sortOrder: 0 });
+  }
+
   saveService(): void {
+    if (this.invalid(this.serviceForm)) return;
     const v = this.serviceForm.getRawValue();
     const payload = {
-      title: v.title,
-      slug: v.slug || undefined,
-      summary: v.summary || undefined,
-      description: v.description || undefined,
-      imageUrl: v.imageUrl || undefined,
+      title: v.title.trim(),
+      slug: v.slug.trim() || undefined,
+      summary: v.summary.trim() || undefined,
+      description: v.description.trim() || undefined,
+      imageUrl: v.imageUrl.trim() || undefined,
       active: v.active,
-      sortOrder: v.sortOrder
+      sortOrder: Number(v.sortOrder)
     };
+    const editing = !!this.serviceId;
     const req = this.serviceId
       ? this.content.updateService(this.serviceId, payload)
       : this.content.createService(payload);
-    req.subscribe({
-      next: () => {
-        this.toast.success('Service saved');
-        this.serviceId = null;
-        this.serviceForm.reset({ active: true, sortOrder: 0, title: '', slug: '', summary: '', description: '', imageUrl: '' });
-        this.reloadLists();
-      },
-      error: err => this.toast.error(err.error?.message || 'Unable to save service.')
-    });
+    this.run(req, editing ? 'Service updated' : 'Service created', () => {
+      this.resetService();
+      this.reloadLists();
+    }, 'Unable to save service.');
   }
 
   removeService(row: ServiceOffering): void {
-    this.content.deleteService(row.id).subscribe({
-      next: () => {
-        this.toast.success('Service removed');
-        this.reloadLists();
-      },
-      error: err => this.toast.error(err.error?.message || 'Unable to delete.')
-    });
+    this.confirmDelete(`the service “${row.title}”`, () =>
+      this.content.deleteService(row.id).subscribe({
+        next: () => {
+          this.toast.success('Service removed');
+          if (this.serviceId === row.id) this.resetService();
+          this.reloadLists();
+        },
+        error: err => this.toast.error(err.error?.message || 'Unable to delete.')
+      }));
   }
 
+  // ── Instagram ──
   editInstagram(row: InstagramPost): void {
     this.instagramId = row.id;
-    this.instagramForm.patchValue({
+    this.instagramForm.reset({
       imageUrl: row.imageUrl,
       alt: row.alt ?? '',
       href: row.href ?? '',
@@ -333,36 +492,40 @@ export class AdminContentComponent implements OnInit {
     });
   }
 
+  resetInstagram(): void {
+    this.instagramId = null;
+    this.instagramForm.reset({ imageUrl: '', alt: '', href: '', active: true, sortOrder: 0 });
+  }
+
   saveInstagram(): void {
+    if (this.invalid(this.instagramForm)) return;
     const v = this.instagramForm.getRawValue();
     const payload = {
-      imageUrl: v.imageUrl,
-      alt: v.alt || undefined,
-      href: v.href || undefined,
+      imageUrl: v.imageUrl.trim(),
+      alt: v.alt.trim() || undefined,
+      href: v.href.trim() || undefined,
       active: v.active,
-      sortOrder: v.sortOrder
+      sortOrder: Number(v.sortOrder)
     };
+    const editing = !!this.instagramId;
     const req = this.instagramId
       ? this.content.updateInstagram(this.instagramId, payload)
       : this.content.createInstagram(payload);
-    req.subscribe({
-      next: () => {
-        this.toast.success('Instagram post saved');
-        this.instagramId = null;
-        this.instagramForm.reset({ active: true, sortOrder: 0, imageUrl: '', alt: '', href: '' });
-        this.reloadLists();
-      },
-      error: err => this.toast.error(err.error?.message || 'Unable to save post.')
-    });
+    this.run(req, editing ? 'Post updated' : 'Post added', () => {
+      this.resetInstagram();
+      this.reloadLists();
+    }, 'Unable to save post.');
   }
 
   removeInstagram(row: InstagramPost): void {
-    this.content.deleteInstagram(row.id).subscribe({
-      next: () => {
-        this.toast.success('Post removed');
-        this.reloadLists();
-      },
-      error: err => this.toast.error(err.error?.message || 'Unable to delete.')
-    });
+    this.confirmDelete('this Instagram post', () =>
+      this.content.deleteInstagram(row.id).subscribe({
+        next: () => {
+          this.toast.success('Post removed');
+          if (this.instagramId === row.id) this.resetInstagram();
+          this.reloadLists();
+        },
+        error: err => this.toast.error(err.error?.message || 'Unable to delete.')
+      }));
   }
 }
