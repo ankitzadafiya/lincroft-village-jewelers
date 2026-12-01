@@ -88,6 +88,20 @@ aside ul {
   margin-bottom: 1.1rem;
 }
 
+/* shown when sign-in takes a while (server waking up) */
+.slow-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--lvj-muted);
+}
+
+/* locked while signing in */
+form[aria-busy='true'] input {
+  cursor: progress;
+}
+
 .brand-logo {
   display: block;
   height: 72px;

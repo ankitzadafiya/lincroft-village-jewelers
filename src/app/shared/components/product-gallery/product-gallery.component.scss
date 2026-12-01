@@ -48,6 +48,12 @@
   display: block;
 }
 
+/* first-frame still for videos without a picture: clicks go to the thumbnail button */
+.thumb-video {
+  pointer-events: none;
+  background: #f4f6f9;
+}
+
 .play-badge {
   position: absolute;
   inset: 0;
@@ -293,11 +299,16 @@
   border-color: rgba(255, 255, 255, 0.85);
 }
 
-.lightbox-thumbs img {
+.lightbox-thumbs img,
+.lightbox-thumbs video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.lightbox-thumbs video {
+  pointer-events: none;
 }
 
 .lb-play {

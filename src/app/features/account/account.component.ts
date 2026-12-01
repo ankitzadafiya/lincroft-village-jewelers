@@ -18,6 +18,8 @@ import {
 import { AppIconComponent } from '../../shared/icons/lvj-icons';
 import { GoogleSignInComponent } from '../../shared/components/google-sign-in/google-sign-in.component';
 import { UsPhoneDirective } from '../../shared/directives/us-phone.directive';
+import { SubmitLock, focusField } from '../../core/utils/submit-lock';
+import { NETWORK_MESSAGE } from '../../core/interceptors/error.interceptor';
 
 @Component({
   selector: 'app-account',
@@ -34,7 +36,10 @@ export class AccountComponent {
   private readonly route = inject(ActivatedRoute);
   readonly mode = signal<'login' | 'register'>('login');
   readonly error = signal('');
-  readonly submitting = signal(false);
+  /** Locks the form being sent (no typing, no double send) — same as the admin sign-in. */
+  readonly lock = new SubmitLock();
+  readonly submitting = this.lock.busy;
+  readonly slow = this.lock.slow;
   readonly showLoginPassword = signal(false);
   readonly showRegisterPassword = signal(false);
   readonly showConfirmPassword = signal(false);
@@ -117,22 +122,24 @@ export class AccountComponent {
   }
 
   google(idToken: string): void {
+    if (this.submitting()) return;
     this.error.set('');
-    this.submitting.set(true);
+    this.lock.start(this.loginForm);
     this.customer.loginWithGoogle(idToken).subscribe({
       next: session => {
-        this.submitting.set(false);
+        this.lock.stop(this.loginForm);
         this.toast.success('Welcome. Your wishlist is ready.', 'Signed in');
         this.afterAuth(session.user.role);
       },
       error: err => {
-        this.submitting.set(false);
+        this.lock.stop(this.loginForm);
         this.error.set(this.safeError(err, 'Unable to sign in with Google.'));
       }
     });
   }
 
   login(): void {
+    if (this.submitting()) return; // Enter / double click while signing in
     this.error.set('');
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
@@ -140,21 +147,29 @@ export class AccountComponent {
     }
     const { email, password } = this.loginForm.getRawValue();
     const payload = loginPayload(email, password);
-    this.submitting.set(true);
+    this.showLoginPassword.set(false);
+    this.lock.start(this.loginForm);
     this.customer.login(payload).subscribe({
       next: session => {
-        this.submitting.set(false);
+        this.lock.stop(this.loginForm);
+        this.loginForm.reset();
         this.toast.success('Welcome back. Your wishlist is synced.', 'Signed in');
         this.afterAuth(session.user.role);
       },
       error: err => {
-        this.submitting.set(false);
+        this.lock.stop(this.loginForm);
+        if (err.status !== 0) {
+          // like other sites: keep the email, clear the password and put the cursor back in it
+          this.loginForm.controls.password.reset('');
+          focusField('login-password');
+        }
         this.error.set(this.safeError(err, 'Unable to sign in. Check your email and password.'));
       }
     });
   }
 
   register(): void {
+    if (this.submitting()) return;
     this.error.set('');
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
@@ -162,15 +177,18 @@ export class AccountComponent {
     }
     const value = this.registerForm.getRawValue();
     const payload = registerPayload(value);
-    this.submitting.set(true);
+    this.showRegisterPassword.set(false);
+    this.showConfirmPassword.set(false);
+    this.lock.start(this.registerForm);
     this.customer.register(payload).subscribe({
       next: session => {
-        this.submitting.set(false);
+        this.lock.stop(this.registerForm);
+        this.registerForm.reset();
         this.toast.success('Account created. Your wishlist will save to this account.', 'Welcome');
         this.afterAuth(session.user.role);
       },
       error: err => {
-        this.submitting.set(false);
+        this.lock.stop(this.registerForm);
         this.error.set(this.safeError(err, 'Unable to create the account. Try a different email.'));
       }
     });
@@ -194,8 +212,10 @@ export class AccountComponent {
     void this.router.navigate(['/favorites']);
   }
 
-  private safeError(err: { error?: { message?: string }; message?: string }, fallback: string): string {
-    const raw = err?.error?.message || err?.message || fallback;
+  private safeError(err: { status?: number; error?: { message?: string }; message?: string }, fallback: string): string {
+    if (err?.status === 0) return NETWORK_MESSAGE;
+    // only the server's own message — never Angular's technical "Http failure response …" text
+    const raw = err?.error?.message || fallback;
     if (/password/i.test(raw) && /guest@|welcome123|demo1234/i.test(raw)) return fallback;
     return raw;
   }

@@ -12,6 +12,8 @@ import {
 import { ProductMedia } from '../../../core/models';
 import { ImgFallbackDirective } from '../../directives/img-fallback.directive';
 
+const VIDEO_FILE = /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i;
+
 type GalleryItem =
   | { kind: 'image'; media: ProductMedia }
   | { kind: 'video'; media: ProductMedia };
@@ -61,6 +63,22 @@ export class ProductGalleryComponent implements OnDestroy {
       // lock <html> (the page scrolls there, not on <body>)
       document.documentElement.classList.toggle('lvj-lightbox-lock', this.lightboxOpen());
     });
+  }
+
+  /**
+   * A usable picture for a video (thumbnail / poster), or null.
+   * Some imported videos come with the .mp4 itself as `thumbnailUrl`, which an <img> or
+   * `poster` can't show — then we show the video's own first frame instead.
+   */
+  posterOf(media: ProductMedia): string | null {
+    const t = media.thumbnailUrl?.trim();
+    if (!t || t === media.url || VIDEO_FILE.test(t)) return null;
+    return t;
+  }
+
+  /** Video URL that opens on a real frame (not black) when there is no poster image. */
+  frameSrc(media: ProductMedia): string {
+    return media.url.includes('#') ? media.url : `${media.url}#t=0.1`;
   }
 
   thumbLabel(item: GalleryItem): string {

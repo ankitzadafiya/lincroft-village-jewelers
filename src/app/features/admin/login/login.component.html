@@ -21,7 +21,7 @@
         <p class="banner" role="alert">{{ error() }}</p>
       }
 
-      <form [formGroup]="form" novalidate autocomplete="on" (keydown.enter)="$event.preventDefault(); submit()">
+      <form [formGroup]="form" novalidate autocomplete="on" [attr.aria-busy]="submitting()" (keydown.enter)="$event.preventDefault(); submit()">
         <div class="field" [class.invalid]="invalid('email')">
           <label for="admin-email">Email</label>
           <input
@@ -51,7 +51,7 @@
               autocomplete="current-password"
               spellcheck="false"
               [attr.aria-invalid]="invalid('password')" />
-            <button type="button" class="reveal" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPassword()">
+            <button type="button" class="reveal" [disabled]="submitting()" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPassword()">
               <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" [strokeWidth]="1.7"></app-icon>
             </button>
           </div>
@@ -63,11 +63,14 @@
         <button class="btn btn-gold submit" type="button" (click)="submit()" [disabled]="submitting()">
           @if (submitting()) {
             <span class="btn-spin" aria-hidden="true"></span>
-            Opening console…
+            Signing in…
           } @else {
             Open atelier admin
           }
         </button>
+        @if (slow()) {
+          <p class="slow-note" role="status">Still connecting — the server is waking up. This can take up to a minute the first time.</p>
+        }
       </form>
     </div>
   </div>

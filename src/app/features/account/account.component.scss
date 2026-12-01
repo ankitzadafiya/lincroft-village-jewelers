@@ -490,3 +490,17 @@
     padding-top: 2rem;
   }
 }
+
+/* shown when sign-in / sign-up takes a while (server waking up) */
+.slow-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--lvj-muted);
+}
+
+/* locked while sending */
+form[aria-busy='true'] input {
+  cursor: progress;
+}
