@@ -444,7 +444,8 @@ export function handleMockRequest(req: HttpRequest<unknown>): Observable<HttpRes
     return ok(facets(queryParams(req)));
   }
 
-  if (method === 'GET' && path.endsWith('/products')) {
+  // storefront list only — "/admin/products" is handled further down (full products, all statuses)
+  if (method === 'GET' && path.endsWith('/products') && !path.endsWith('/admin/products')) {
     const query = queryParams(req);
     const { items, total } = mockStore.queryProducts(query, true);
     return ok({

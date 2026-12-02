@@ -45,13 +45,15 @@
   height: 100%;
   object-fit: cover;
   mix-blend-mode: multiply;
-  transition: opacity 0.6s var(--pc-ease);
+  /* quick crossfade: both photos swap together, no delay, so it feels instant but smooth */
+  transition: opacity 0.2s ease-out;
+  backface-visibility: hidden;
 }
 
-/* Second photo: revealed by a soft upward wipe on hover (no zoom) */
+/* Second photo: sits on top, fades in on hover (no slow wipe, no zoom) */
 .img.alt {
-  clip-path: inset(100% 0 0 0);
-  transition: clip-path 0.75s var(--pc-ease);
+  opacity: 0;
+  will-change: opacity;
 }
 
 .is-sold .img {
@@ -188,13 +190,13 @@
 
   .card:hover,
   .card:focus-within {
+    /* swap at the same moment — the first photo no longer lingers underneath */
     &.has-hover .img.alt {
-      clip-path: inset(0 0 0 0);
+      opacity: 1;
     }
 
     &.has-hover .img.primary {
       opacity: 0;
-      transition-delay: 0.25s;
     }
   }
 }
@@ -322,11 +324,6 @@
   .rail-btn,
   .name a {
     transition: none !important;
-  }
-
-  .img.alt {
-    clip-path: none;
-    opacity: 0;
   }
 
   .card:hover.has-hover .img.alt {

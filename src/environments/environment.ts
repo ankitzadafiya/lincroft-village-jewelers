@@ -12,10 +12,10 @@ export const environment = {
   siteUrl: 'https://lincroft-village-jewelers.netlify.app',
   defaultPageSize: 12,
   media: {
-    maxImages: 12,
+    maxImages: 24, // 6 photos in each of the 3 golds (backend allows 24)
     maxVideos: 3,
     maxImageSizeMb: 8,
-    maxVideoSizeMb: 50,
+    maxVideoSizeMb: 100, // backend converts videos to web size after upload
     allowedImageTypes: ['image/jpeg', 'image/png', 'image/webp'],
     allowedVideoTypes: ['video/mp4', 'video/webm']
   }

@@ -104,6 +104,9 @@ export class ProductFormComponent implements OnInit, OnChanges {
   private readonly toast = inject(ToastService);
 
   readonly productId = input<string | null>(null);
+  /** New products only: start with the category / subcategory the admin is browsing. */
+  readonly defaultCategoryId = input<string | null>(null);
+  readonly defaultSubcategoryId = input<string | null>(null);
   readonly saved = output<void>();
   readonly cancelled = output<void>();
 
@@ -336,8 +339,8 @@ export class ProductFormComponent implements OnInit, OnChanges {
       name: '',
       slug: '',
       description: '',
-      categoryId: '',
-      subcategoryId: '',
+      categoryId: this.defaultCategoryId() ?? '',
+      subcategoryId: this.defaultSubcategoryId() ?? '',
       designerId: '',
       brandName: '',
       price: null,

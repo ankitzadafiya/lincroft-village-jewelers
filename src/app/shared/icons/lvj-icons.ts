@@ -52,7 +52,25 @@ import {
   User,
   Users,
   Video,
-  X
+  X,
+  // admin: dashboard + products
+  Archive,
+  ArrowUpDown,
+  Calendar,
+  ChevronUp,
+  CircleAlert,
+  CircleCheck,
+  Clock,
+  ExternalLink,
+  Folder,
+  ImageOff,
+  Layers,
+  List,
+  Mail,
+  Plus,
+  RotateCcw,
+  Tag,
+  TrendingUp
 } from 'lucide-angular';
 
 /** kebab-case name → Lucide icon nodes */
@@ -108,7 +126,26 @@ const ICONS: Record<string, LucideIconData> = {
   user: User,
   users: Users,
   video: Video,
-  x: X
+  x: X,
+  // admin: dashboard + products (several were already used but never registered)
+  archive: Archive,
+  'arrow-up-down': ArrowUpDown,
+  calendar: Calendar,
+  'chevron-up': ChevronUp,
+  'alert-circle': CircleAlert,
+  'circle-alert': CircleAlert,
+  'circle-check': CircleCheck,
+  clock: Clock,
+  'external-link': ExternalLink,
+  folder: Folder,
+  'image-off': ImageOff,
+  layers: Layers,
+  list: List,
+  mail: Mail,
+  plus: Plus,
+  'rotate-ccw': RotateCcw,
+  tag: Tag,
+  'trending-up': TrendingUp
 };
 
 type IconNode = LucideIconData[number];

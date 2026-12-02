@@ -1,0 +1,224 @@
+<div class="admin-page db">
+  <!-- ── Welcome ───────────────────────────────── -->
+  <header class="db-hero">
+    <div class="db-hero-text">
+      <p class="db-date">{{ today }}</p>
+      <h1>{{ greeting }}, {{ firstName() }}</h1>
+      <p class="db-lede">Here’s how the store looks today.</p>
+    </div>
+    <div class="db-hero-actions">
+      <a class="db-hero-btn ghost" href="/" target="_blank" rel="noopener">
+        <app-icon name="external-link" [size]="15" [strokeWidth]="1.8" />
+        View store
+      </a>
+      @if (canProducts) {
+        <a class="db-hero-btn" routerLink="/admin/products" [queryParams]="{ new: 1 }">
+          <app-icon name="plus" [size]="16" [strokeWidth]="2" />
+          New product
+        </a>
+      }
+    </div>
+  </header>
+
+  <!-- ── Key numbers ──────────────────────────── -->
+  @if (stats(); as s) {
+    <section class="db-kpis" aria-label="Key numbers">
+      <a class="kpi" routerLink="/admin/products" [queryParams]="{ status: 'active' }">
+        <span class="kpi-icon green"><app-icon name="circle-check" [size]="18" [strokeWidth]="1.8" /></span>
+        <span class="kpi-label">Live on the store</span>
+        <strong>{{ s.activeProducts }}</strong>
+        <span class="kpi-meter" aria-hidden="true"><span [style.width.%]="livePct()"></span></span>
+        <small>{{ livePct() }}% of {{ s.totalProducts }} products</small>
+      </a>
+      <a class="kpi" routerLink="/admin/products" [queryParams]="{ status: 'inactive' }">
+        <span class="kpi-icon amber"><app-icon name="eye-off" [size]="18" [strokeWidth]="1.8" /></span>
+        <span class="kpi-label">Hidden</span>
+        <strong>{{ s.inactiveProducts }}</strong>
+        <small>not shown to customers</small>
+      </a>
+      @if (canLeads) {
+        <a class="kpi" routerLink="/admin/inquiries">
+          <span class="kpi-icon blue"><app-icon name="inbox" [size]="18" [strokeWidth]="1.8" /></span>
+          <span class="kpi-label">New leads</span>
+          <strong>{{ leads() ? newLeads() : '·' }}</strong>
+          <small>{{ s.inquiries }} total in the inbox</small>
+        </a>
+      }
+      <a class="kpi" [class.alert]="attention() > 0" routerLink="/admin/products">
+        <span class="kpi-icon" [class.red]="attention() > 0" [class.green]="!attention()">
+          <app-icon [name]="attention() ? 'alert-circle' : 'check'" [size]="18" [strokeWidth]="1.8" />
+        </span>
+        <span class="kpi-label">Needs attention</span>
+        <strong>{{ attention() }}</strong>
+        <small>{{ attention() ? 'missing photos or details' : 'everything looks complete' }}</small>
+      </a>
+    </section>
+  } @else if (statsFailed()) {
+    <p class="db-error">
+      <app-icon name="alert-circle" [size]="16" [strokeWidth]="1.8" />
+      Could not load the store numbers. Please refresh the page.
+    </p>
+  } @else {
+    <section class="db-kpis" aria-hidden="true">
+      @for (i of [1, 2, 3, 4]; track i) { <div class="kpi sk"></div> }
+    </section>
+  }
+
+  <!-- ── Category breakdown + attention ───────── -->
+  <div class="db-row two">
+    @if (canProducts) {
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Catalog</p>
+            <h2>Products by category</h2>
+          </div>
+          <a routerLink="/admin/products" class="text-link">Open products</a>
+        </div>
+        @if (bars(); as list) {
+          @if (list.length) {
+            <ul class="bars">
+              @for (b of list; track b.slug) {
+                <li>
+                  <a [routerLink]="'/admin/products'" [queryParams]="{ category: b.slug }">
+                    <span class="bar-name">{{ b.name }}</span>
+                    <span class="bar-track"><span class="bar-fill" [style.width.%]="b.pct || 1"></span></span>
+                    <span class="bar-count">{{ b.count }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="empty">No categories yet.</p>
+          }
+        } @else {
+          <ul class="bars" aria-hidden="true">
+            @for (i of [1, 2, 3, 4, 5]; track i) { <li class="sk-bar"></li> }
+          </ul>
+        }
+      </section>
+    }
+
+    @if (stats(); as s) {
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">To do</p>
+            <h2>Catalog health</h2>
+          </div>
+        </div>
+        <ul class="checks">
+          <li [class.ok]="!s.missingImages">
+            <app-icon [name]="s.missingImages ? 'image-off' : 'circle-check'" [size]="18" [strokeWidth]="1.8" />
+            <span><b>{{ s.missingImages }}</b> {{ s.missingImages === 1 ? 'product has' : 'products have' }} no photo</span>
+          </li>
+          <li [class.ok]="!s.missingInformation">
+            <app-icon [name]="s.missingInformation ? 'file-text' : 'circle-check'" [size]="18" [strokeWidth]="1.8" />
+            <span><b>{{ s.missingInformation }}</b> missing a description or details</span>
+          </li>
+          <li [class.ok]="!s.inactiveProducts">
+            <app-icon [name]="s.inactiveProducts ? 'eye-off' : 'circle-check'" [size]="18" [strokeWidth]="1.8" />
+            <span><b>{{ s.inactiveProducts }}</b> hidden from the store</span>
+            @if (s.inactiveProducts && canProducts) {
+              <a routerLink="/admin/products" [queryParams]="{ status: 'inactive' }" class="text-link small">Review</a>
+            }
+          </li>
+          <li class="ok">
+            <app-icon name="layers" [size]="18" [strokeWidth]="1.8" />
+            <span><b>{{ s.categories }}</b> categories</span>
+          </li>
+        </ul>
+      </section>
+    }
+  </div>
+
+  <!-- ── Leads + recent products ──────────────── -->
+  <div class="db-row">
+    @if (canLeads) {
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Leads</p>
+            <h2>Latest inquiries</h2>
+          </div>
+          <a routerLink="/admin/inquiries" class="text-link">Open inbox</a>
+        </div>
+        @if (leads() === null) {
+          <ul class="list" aria-hidden="true">@for (i of [1, 2, 3]; track i) { <li class="sk-line"></li> }</ul>
+        } @else if (!latestLeads().length) {
+          <p class="empty">No inquiries yet. They’ll appear here as soon as a customer asks about a piece.</p>
+        } @else {
+          <ul class="list">
+            @for (l of latestLeads(); track l.id) {
+              <li>
+                <a routerLink="/admin/inquiries" class="lead" [class.is-new]="l.status === 'new'">
+                  <span class="avatar">{{ initials(l.name) }}</span>
+                  <span class="lead-text">
+                    <strong>{{ l.name }}</strong>
+                    <small>{{ leadSummary(l) }}</small>
+                  </span>
+                  <span class="lead-meta">
+                    @if (l.status === 'new') { <span class="badge">New</span> }
+                    <small>{{ ago(l.createdAt) }}</small>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    @if (canProducts) {
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Catalog</p>
+            <h2>Recently added</h2>
+          </div>
+          <a routerLink="/admin/products" class="text-link">View all</a>
+        </div>
+        @if (recent() === null) {
+          <ul class="list" aria-hidden="true">@for (i of [1, 2, 3]; track i) { <li class="sk-line"></li> }</ul>
+        } @else if (!recent()!.length) {
+          <p class="empty">No products yet. Add your first piece to the catalog.</p>
+        } @else {
+          <ul class="list">
+            @for (p of recent(); track p.id) {
+              <li>
+                <a routerLink="/admin/products" [queryParams]="{ q: p.sku }" class="prod">
+                  <span class="thumb">
+                    @if (thumb(p); as t) { <img [src]="t" alt="" loading="lazy" /> } @else { <app-icon name="image-off" [size]="16" [strokeWidth]="1.6" /> }
+                  </span>
+                  <span class="lead-text">
+                    <strong>{{ p.name }}</strong>
+                    <small>{{ p.sku }}</small>
+                  </span>
+                  <span class="price">{{ money(p.price) }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </div>
+
+  <!-- ── Shortcuts ────────────────────────────── -->
+  <section class="db-shortcuts" aria-label="Shortcuts">
+    @if (canProducts) {
+      <a routerLink="/admin/products" [queryParams]="{ new: 1 }"><span class="sc-icon"><app-icon name="plus" [size]="18" [strokeWidth]="2" /></span><span><b>Add a product</b><small>Photos, prices, options</small></span></a>
+      <a routerLink="/admin/products"><span class="sc-icon"><app-icon name="sliders-horizontal" [size]="18" [strokeWidth]="1.8" /></span><span><b>Change prices</b><small>Bulk edit by category</small></span></a>
+    }
+    @if (canImport) {
+      <a routerLink="/admin/import"><span class="sc-icon"><app-icon name="upload" [size]="18" [strokeWidth]="1.8" /></span><span><b>Import from Excel</b><small>Add many products at once</small></span></a>
+    }
+    @if (canContent) {
+      <a routerLink="/admin/site-images"><span class="sc-icon"><app-icon name="image" [size]="18" [strokeWidth]="1.8" /></span><span><b>Site images</b><small>Homepage photos &amp; videos</small></span></a>
+      <a routerLink="/admin/gallery"><span class="sc-icon"><app-icon name="layout-grid" [size]="18" [strokeWidth]="1.8" /></span><span><b>Store gallery</b><small>Store &amp; customer photos</small></span></a>
+    }
+    @if (canSettings) {
+      <a routerLink="/admin/settings"><span class="sc-icon"><app-icon name="settings" [size]="18" [strokeWidth]="1.8" /></span><span><b>Store settings</b><small>Hours, phone, address</small></span></a>
+    }
+  </section>
+</div>

@@ -20,6 +20,14 @@ import { AppIconComponent } from '../../../../shared/icons/lvj-icons';
 
 type ScopeChoice = 'selected' | 'filter' | 'all';
 
+/** The product list's current view (category / status / search) — "apply to everything here". */
+export interface BulkView {
+  /** e.g. "Rings › Engagement rings · live" */
+  label: string;
+  count: number;
+  filter: { q?: string; category?: string; status?: string };
+}
+
 interface ModeOption<T> {
   value: T;
   label: string;
@@ -46,8 +54,8 @@ export class BulkEditComponent implements OnInit {
 
   /** Ids ticked in the product list. */
   readonly selectedIds = input<string[]>([]);
-  /** Current search text in the product list. */
-  readonly searchText = input('');
+  /** The product list's current filters, or null when it shows everything. */
+  readonly view = input<BulkView | null>(null);
   readonly applied = output<void>();
   readonly cancelled = output<void>();
 
@@ -101,7 +109,11 @@ export class BulkEditComponent implements OnInit {
   readonly scope = computed<BulkScope>(() => {
     switch (this.scopeChoice()) {
       case 'selected': return { type: 'ids', ids: this.selectedIds() };
-      case 'filter': return { type: 'filter', filter: { q: this.searchText() } };
+      case 'filter': {
+        // the agreed bulk filter: q + category (a subcategory slug works as category) + status
+        const f = this.view()?.filter ?? {};
+        return { type: 'filter', filter: { q: f.q, category: f.category, status: f.status as ProductStatus | undefined } };
+      }
       default: return { type: 'all' };
     }
   });
@@ -167,9 +179,9 @@ export class BulkEditComponent implements OnInit {
       .subscribe();
   }
 
-  /** Default scope: ticked products, else the current search, else everything. */
+  /** Default scope: ticked products, else the current view (category / search), else everything. */
   ngOnInit(): void {
-    this.scopeChoice.set(this.selectedIds().length ? 'selected' : this.searchText() ? 'filter' : 'all');
+    this.scopeChoice.set(this.selectedIds().length ? 'selected' : this.view() ? 'filter' : 'all');
   }
 
   numberFrom(event: Event): number | null {

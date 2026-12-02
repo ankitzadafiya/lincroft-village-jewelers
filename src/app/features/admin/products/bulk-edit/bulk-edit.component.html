@@ -16,7 +16,7 @@
           <strong>Selected</strong>
           <span>{{ selectedIds().length }} product{{ selectedIds().length === 1 ? '' : 's' }}</span>
         </button>
-        @if (searchText()) {
+        @if (view(); as v) {
           <button
             type="button"
             role="radio"
@@ -24,8 +24,8 @@
             [class.on]="scopeChoice() === 'filter'"
             [attr.aria-checked]="scopeChoice() === 'filter'"
             (click)="scopeChoice.set('filter')">
-            <strong>Search results</strong>
-            <span>“{{ searchText() }}”</span>
+            <strong>Current view</strong>
+            <span>{{ v.label }} · {{ v.count }} product{{ v.count === 1 ? '' : 's' }}</span>
           </button>
         }
         <button

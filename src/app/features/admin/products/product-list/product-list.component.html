@@ -1,0 +1,350 @@
+<div class="admin-page pl">
+  <!-- ── Category sidebar ─────────────────────────── -->
+  <aside class="pl-cats" aria-label="Categories">
+    <p class="pl-cats-title">Categories</p>
+    <button type="button" class="pl-cat" [class.on]="!cat()" (click)="pickCategory(null)">
+      <app-icon name="layers" [size]="16" [strokeWidth]="1.8" />
+      <span class="pl-cat-name">All products</span>
+      <span class="pl-count">{{ count('') ?? '·' }}</span>
+    </button>
+
+    @for (node of tree(); track node.cat.id) {
+      <div class="pl-cat-group" [class.open]="expanded() === node.cat.slug">
+        <div class="pl-cat-row">
+          <button type="button" class="pl-cat" [class.on]="cat() === node.cat.slug && !sub()" (click)="pickCategory(node.cat.slug)">
+            <app-icon name="folder" [size]="16" [strokeWidth]="1.8" />
+            <span class="pl-cat-name" [attr.title]="node.cat.name">{{ node.cat.name }}</span>
+            <span class="pl-count" [class.zero]="count(node.cat.slug) === 0">{{ count(node.cat.slug) ?? '·' }}</span>
+          </button>
+          @if (node.children.length) {
+            <button
+              type="button"
+              class="pl-expand"
+              [attr.aria-expanded]="expanded() === node.cat.slug"
+              [attr.aria-label]="(expanded() === node.cat.slug ? 'Hide' : 'Show') + ' ' + node.cat.name + ' types'"
+              (click)="toggleExpand(node.cat.slug, $event)">
+              <app-icon name="chevron-down" [size]="14" [strokeWidth]="2" />
+            </button>
+          }
+        </div>
+        @if (expanded() === node.cat.slug && node.children.length) {
+          <div class="pl-subs">
+            @for (child of node.children; track child.id) {
+              <button type="button" class="pl-sub" [class.on]="sub() === child.slug" (click)="pickSub(node.cat.slug, child.slug)">
+                <span class="pl-cat-name" [attr.title]="child.name">{{ child.name }}</span>
+                <span class="pl-count" [class.zero]="count(child.slug) === 0">{{ count(child.slug) ?? '·' }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </aside>
+
+  <!-- ── Main column ──────────────────────────────── -->
+  <section class="pl-main">
+    <header class="pl-head">
+      <div class="pl-titles">
+        <p class="eyebrow">
+          Catalog
+          @if (title().parent) {
+            <span class="crumb">› {{ title().parent }}</span>
+          }
+        </p>
+        <h1>{{ title().main }}</h1>
+        <p class="pl-sub-title">
+          @if (loading() && !products().length) {
+            Loading…
+          } @else {
+            {{ total() }} {{ total() === 1 ? 'product' : 'products' }}
+            @if (status()) { · {{ statusLabel($any(status())).toLowerCase() }} }
+            @if (q()) { · matching “{{ q() }}” }
+          }
+        </p>
+      </div>
+      <div class="pl-actions">
+        <button type="button" class="btn btn-ghost" (click)="openBulk()">
+          <app-icon name="sliders-horizontal" [size]="15" [strokeWidth]="1.8" />
+          Bulk edit
+        </button>
+        <button type="button" class="btn" (click)="openCreate()">
+          <app-icon name="plus" [size]="16" [strokeWidth]="2" />
+          New product
+        </button>
+      </div>
+    </header>
+
+    <!-- Phone / tablet: categories as a scrolling chip row -->
+    <nav class="pl-chips" aria-label="Categories">
+      <button type="button" class="chip" [class.on]="!cat()" (click)="pickCategory(null)">All <em>{{ count('') ?? '' }}</em></button>
+      @for (node of tree(); track node.cat.id) {
+        <button type="button" class="chip" [class.on]="cat() === node.cat.slug" (click)="pickCategory(node.cat.slug)">
+          {{ node.cat.name }} <em>{{ count(node.cat.slug) ?? '' }}</em>
+        </button>
+      }
+    </nav>
+    @if (cat(); as c) {
+      @for (node of tree(); track node.cat.id) {
+        @if (node.cat.slug === c && node.children.length) {
+          <nav class="pl-chips subs" aria-label="Types">
+            @for (child of node.children; track child.id) {
+              <button type="button" class="chip small" [class.on]="sub() === child.slug" (click)="pickSub(c, child.slug)">
+                {{ child.name }} <em>{{ count(child.slug) ?? '' }}</em>
+              </button>
+            }
+          </nav>
+        }
+      }
+    }
+
+    <!-- Toolbar -->
+    <div class="pl-toolbar">
+      <div class="pl-status" role="tablist" aria-label="Status">
+        @for (s of statuses; track s.value) {
+          <button type="button" role="tab" [class.on]="status() === s.value" [attr.aria-selected]="status() === s.value" (click)="pickStatus(s.value)">
+            @if (s.value) { <span class="dot" [attr.data-s]="s.value"></span> }
+            {{ s.label }}
+          </button>
+        }
+      </div>
+
+      <label class="pl-search">
+        <app-icon name="search" [size]="16" [strokeWidth]="1.8" />
+        <span class="sr-only">Search products</span>
+        <input #searchBox type="search" placeholder="Search name or SKU" [value]="q()" (input)="onSearch(searchBox.value)" (keydown.escape)="clearSearch(searchBox)" />
+        @if (q()) {
+          <button type="button" class="pl-search-clear" aria-label="Clear search" (click)="clearSearch(searchBox)">
+            <app-icon name="x" [size]="14" [strokeWidth]="2" />
+          </button>
+        }
+      </label>
+
+      <div class="pl-tools">
+        <label class="pl-select">
+          <app-icon name="arrow-up-down" [size]="14" [strokeWidth]="1.8" />
+          <span class="sr-only">Sort</span>
+          <select [value]="sort()" (change)="pickSort($event)">
+            @for (s of sorts; track s.value) {
+              <option [value]="s.value" [selected]="sort() === s.value">{{ s.label }}</option>
+            }
+          </select>
+        </label>
+        <div class="pl-view" role="group" aria-label="View">
+          <button type="button" [class.on]="view() === 'list'" aria-label="List view" [attr.aria-pressed]="view() === 'list'" (click)="setView('list')">
+            <app-icon name="list" [size]="16" [strokeWidth]="1.8" />
+          </button>
+          <button type="button" [class.on]="view() === 'grid'" aria-label="Grid view" [attr.aria-pressed]="view() === 'grid'" (click)="setView('grid')">
+            <app-icon name="layout-grid" [size]="16" [strokeWidth]="1.8" />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Selection bar -->
+    @if (selectedIds().length) {
+      <div class="pl-selbar" role="status">
+        <span><b>{{ selectedIds().length }}</b> selected</span>
+        <button type="button" class="sel-btn primary" (click)="openBulk()">
+          <app-icon name="sliders-horizontal" [size]="14" [strokeWidth]="1.8" />
+          Edit selected
+        </button>
+        <button type="button" class="sel-btn" (click)="clearSelection()">Clear</button>
+      </div>
+    }
+
+    <!-- Results -->
+    <div class="pl-results" [class.is-loading]="loading()">
+      @if (loading() && !products().length) {
+        <div class="pl-skeleton" aria-hidden="true">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <div class="sk-row"><span class="sk-img"></span><span class="sk-line w60"></span><span class="sk-line w20"></span><span class="sk-line w10"></span></div>
+          }
+        </div>
+      } @else if (!products().length) {
+        <div class="pl-empty">
+          <app-icon name="package" [size]="34" [strokeWidth]="1.4" />
+          <h2>No products here</h2>
+          @if (filtersActive()) {
+            <p>Nothing matches these filters.</p>
+            <button type="button" class="btn btn-ghost" (click)="clearFilters(searchBox)">
+              <app-icon name="rotate-ccw" [size]="14" [strokeWidth]="1.8" />
+              Clear filters
+            </button>
+          } @else {
+            <p>Add your first piece to the catalog.</p>
+            <button type="button" class="btn" (click)="openCreate()">New product</button>
+          }
+        </div>
+      } @else if (view() === 'list') {
+        <div class="pl-table" role="table" aria-label="Products">
+          <div class="pl-tr pl-th" role="row">
+            <span role="columnheader" class="c-check">
+              <input type="checkbox" class="pl-check" aria-label="Select all on this page" [checked]="allOnPageSelected()" [indeterminate]="someOnPageSelected()" (change)="togglePage()" />
+            </span>
+            <span role="columnheader" class="c-prod">Product</span>
+            <span role="columnheader" class="c-cat">Category</span>
+            <span role="columnheader" class="c-price">Price</span>
+            <span role="columnheader" class="c-status">Status</span>
+            <span role="columnheader" class="c-upd">Updated</span>
+            <span role="columnheader" class="c-act"><span class="sr-only">Actions</span></span>
+          </div>
+          @for (row of products(); track row.id) {
+            <div class="pl-tr" role="row" [class.sel]="isSelected(row)" [class.busy]="busyRow() === row.id">
+              <span role="cell" class="c-check">
+                <input type="checkbox" class="pl-check" [attr.aria-label]="'Select ' + row.name" [checked]="isSelected(row)" (change)="toggleSelect(row)" />
+              </span>
+              <button type="button" role="cell" class="c-prod prod" (click)="openEdit(row)">
+                <span class="thumb">
+                  @if (thumb(row); as t) {
+                    <img [src]="t" alt="" loading="lazy" decoding="async" />
+                  } @else {
+                    <app-icon name="image-off" [size]="16" [strokeWidth]="1.6" />
+                  }
+                </span>
+                <span class="prod-text">
+                  <strong>{{ row.name }}</strong>
+                  <small>{{ row.sku }}</small>
+                </span>
+              </button>
+              <span role="cell" class="c-cat"><span class="cat-tag">{{ categoryLabel(row) }}</span></span>
+              <span role="cell" class="c-price">
+                <b>{{ money(row.price) }}</b>
+                @if (karatRange(row); as kr) { <small>{{ kr }}</small> }
+                @if (row.compareAtPrice) { <small class="was">was {{ money(row.compareAtPrice) }}</small> }
+                @if (!row.showPrice) { <small class="hidden-price">price hidden</small> }
+              </span>
+              <span role="cell" class="c-status">
+                @if (statusLabel(row.status); as st) {
+                  <span class="pill" [attr.data-s]="row.status">{{ st }}</span>
+                }
+              </span>
+              <span role="cell" class="c-upd">{{ updated(row) }}</span>
+              <span role="cell" class="c-act">
+                <button type="button" class="icon-btn icon-tip" data-tip="Edit" aria-label="Edit" (click)="openEdit(row)">
+                  <app-icon name="pencil" [size]="15" [strokeWidth]="1.8" />
+                </button>
+                @if (!row.status) {
+                  <!-- status unknown in this response: only editing is offered -->
+                } @else if (row.status !== 'archived') {
+                  <button type="button" class="icon-btn icon-tip" [attr.data-tip]="row.status === 'active' ? 'Hide from store' : 'Make live'" [attr.aria-label]="row.status === 'active' ? 'Hide from store' : 'Make live'" (click)="toggle(row)">
+                    <app-icon [name]="row.status === 'active' ? 'eye-off' : 'eye'" [size]="15" [strokeWidth]="1.8" />
+                  </button>
+                  <button type="button" class="icon-btn icon-tip danger" data-tip="Archive" aria-label="Archive" (click)="archive(row)">
+                    <app-icon name="archive" [size]="15" [strokeWidth]="1.8" />
+                  </button>
+                } @else {
+                  <button type="button" class="icon-btn icon-tip" data-tip="Restore (hidden)" aria-label="Restore" (click)="toggle(row)">
+                    <app-icon name="rotate-ccw" [size]="15" [strokeWidth]="1.8" />
+                  </button>
+                }
+              </span>
+            </div>
+          }
+        </div>
+      } @else {
+        <ul class="pl-grid">
+          @for (row of products(); track row.id) {
+            <li class="pl-card" [class.sel]="isSelected(row)">
+              <label class="card-check">
+                <input type="checkbox" class="pl-check" [attr.aria-label]="'Select ' + row.name" [checked]="isSelected(row)" (change)="toggleSelect(row)" />
+              </label>
+              @if (statusLabel(row.status); as st) {
+                <span class="pill on-img" [attr.data-s]="row.status">{{ st }}</span>
+              }
+              <button type="button" class="card-body" (click)="openEdit(row)">
+                <span class="card-img">
+                  @if (thumb(row); as t) {
+                    <img [src]="t" alt="" loading="lazy" decoding="async" />
+                  } @else {
+                    <app-icon name="image-off" [size]="22" [strokeWidth]="1.5" />
+                  }
+                </span>
+                <span class="card-text">
+                  <strong>{{ row.name }}</strong>
+                  <small>{{ row.sku }} · {{ categoryLabel(row) }}</small>
+                  <b>{{ money(row.price) }}</b>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <!-- Paging -->
+    @if (total() > 0) {
+      <footer class="pl-foot">
+        <span class="pl-range">{{ rangeLabel() }}</span>
+        <nav class="pl-pages" aria-label="Pages">
+          <button type="button" class="pg" aria-label="Previous page" [disabled]="page() <= 1" (click)="goPage(page() - 1)">
+            <app-icon name="chevron-left" [size]="15" [strokeWidth]="2" />
+          </button>
+          @for (p of pageList(); track $index) {
+            @if (p === '…') {
+              <span class="pg gap">…</span>
+            } @else {
+              <button type="button" class="pg" [class.on]="p === page()" [attr.aria-current]="p === page() ? 'page' : null" (click)="goPage(p)">{{ p }}</button>
+            }
+          }
+          <button type="button" class="pg" aria-label="Next page" [disabled]="page() >= pageCount()" (click)="goPage(page() + 1)">
+            <app-icon name="chevron-right" [size]="15" [strokeWidth]="2" />
+          </button>
+        </nav>
+        <label class="pl-select small">
+          <span>Show</span>
+          <select [value]="pageSize()" (change)="pickPageSize($event)">
+            @for (n of pageSizes; track n) {
+              <option [value]="n" [selected]="pageSize() === n">{{ n }}</option>
+            }
+          </select>
+        </label>
+      </footer>
+    }
+  </section>
+</div>
+
+<p-dialog
+  [blockScroll]="true"
+  [header]="editingId() ? 'Edit product' : 'New product'"
+  [visible]="formOpen()"
+  (visibleChange)="onDialogVisible($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(960px, 96vw)' }"
+  [breakpoints]="{ '960px': '96vw', '640px': '100vw' }"
+  [contentStyle]="{ 'max-height': 'min(78vh, 820px)', overflow: 'auto' }"
+  styleClass="product-modal"
+  [closable]="true"
+  [dismissableMask]="true">
+  @if (formOpen()) {
+    <app-product-form
+      [productId]="editingId()"
+      [defaultCategoryId]="newDefaults().categoryId"
+      [defaultSubcategoryId]="newDefaults().subcategoryId"
+      (saved)="onSaved()"
+      (cancelled)="closeForm()" />
+  }
+</p-dialog>
+
+<p-dialog
+  [blockScroll]="true"
+  header="Bulk edit products"
+  [visible]="bulkOpen()"
+  (visibleChange)="bulkOpen.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(1120px, 96vw)', height: 'min(88vh, 860px)' }"
+  [breakpoints]="{ '960px': '96vw', '640px': '100vw' }"
+  [contentStyle]="{ flex: '1', 'min-height': '0', display: 'flex', 'flex-direction': 'column' }"
+  styleClass="product-modal bulk-modal"
+  [dismissableMask]="false">
+  @if (bulkOpen()) {
+    <app-bulk-edit
+      [selectedIds]="selectedIds()"
+      [view]="bulkView()"
+      (applied)="onBulkApplied()"
+      (cancelled)="bulkOpen.set(false)" />
+  }
+</p-dialog>

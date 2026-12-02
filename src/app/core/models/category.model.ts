@@ -14,8 +14,10 @@ export interface Category {
 export interface CategoryWritePayload {
   name: string;
   slug?: string;
-  description?: string;
-  imageUrl?: string;
+  /** PUT replaces it: send the current value back, or null to clear. */
+  description?: string | null;
+  /** Upload URL (staging) or permanent URL; the server returns the permanent one. null = remove photo. */
+  imageUrl?: string | null;
   parentId?: string | null;
   sortOrder?: number;
   active?: boolean;

@@ -38,7 +38,10 @@ const TEMPLATE_HELP: [string, string][] = [
   ['Metal Colors', 'Which gold colors the piece comes in: Yellow, White, Rose (comma separated). Leave empty for no color picker.'],
   ['Default Metal Color', 'Color selected when the page opens: Yellow, White or Rose. Empty = first listed.'],
   ['Price 10K / 14K / 18K', 'Price for each karat. Fill only the karats you offer. Leave all empty for no karat picker.'],
+  ['Compare At 10K / 14K / 18K', 'Optional "was" price for each karat, shown with a strike-through. Must be higher than that karat\'s price.'],
   ['Default Karat', '10K, 14K or 18K selected when the page opens. Empty = first filled karat.'],
+  ['Design Code', 'Optional. The design / style code from the supplier (e.g. LR10998AF). Several SKUs can share one design code.'],
+  ['Drive Folder', 'Optional. Link to the Google Drive folder with this design\'s photos and videos. The server reads the files from it.'],
   ['Ring Sizes', 'Empty = automatic (sizes 4 to 11 for Ring category). Or list sizes like "5, 5.5, 6". Write "none" to hide sizes.'],
   ['Allow Customization', 'yes / no. Shows the "Customize this item" box. Empty = yes.'],
   ['Yellow / White / Rose Gold Images', 'Photo links for that color, one per line (Alt+Enter) or comma separated. Shown when the customer picks that color.'],
@@ -88,6 +91,7 @@ export class ImportService {
     const sample = [{
       SKU: 'LVJ-RNG-9999',
       'Product Name': '0.10 CT Round Lab Grown Diamond Cluster Ring',
+      'Design Code': 'LR10998AF',
       Description: SAMPLE_DESCRIPTION,
       Category: 'Ring',
       Subcategory: 'Lab-Grown Engagement Ring',
@@ -111,12 +115,16 @@ export class ImportService {
       'Price 10K': '540',
       'Price 14K': '637.50',
       'Price 18K': '790',
+      'Compare At 10K': '',
+      'Compare At 14K': '850',
+      'Compare At 18K': '',
       'Default Karat': '14K',
       'Ring Sizes': '',
       'Allow Customization': 'yes',
       'Yellow Gold Images': 'https://example.com/ring-yellow-1.jpg\nhttps://example.com/ring-yellow-2.jpg',
       'White Gold Images': 'https://example.com/ring-white-1.jpg',
       'Rose Gold Images': 'https://example.com/ring-rose-1.jpg',
+      'Drive Folder': '',
       'Image 1': 'https://example.com/ring-on-hand.jpg'
     }];
     const sheet = XLSX.utils.json_to_sheet(sample, { header: headers });

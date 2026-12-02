@@ -714,6 +714,7 @@ export const MOCK_CUSTOM_REQUESTS: CustomJewelryRequest[] = [];
 export const DEFAULT_IMPORT_MAPPING = [
   { excelHeader: 'SKU', field: 'sku', required: true },
   { excelHeader: 'Product Name', field: 'name', required: true },
+  { excelHeader: 'Design Code', field: 'designCode', required: false },
   { excelHeader: 'Description', field: 'description', required: false },
   { excelHeader: 'Category', field: 'category', required: true },
   { excelHeader: 'Subcategory', field: 'subcategory', required: false },
@@ -738,12 +739,16 @@ export const DEFAULT_IMPORT_MAPPING = [
   { excelHeader: 'Price 10K', field: 'price10k', required: false },
   { excelHeader: 'Price 14K', field: 'price14k', required: false },
   { excelHeader: 'Price 18K', field: 'price18k', required: false },
+  { excelHeader: 'Compare At 10K', field: 'compareAt10k', required: false },
+  { excelHeader: 'Compare At 14K', field: 'compareAt14k', required: false },
+  { excelHeader: 'Compare At 18K', field: 'compareAt18k', required: false },
   { excelHeader: 'Default Karat', field: 'defaultKarat', required: false },
   { excelHeader: 'Ring Sizes', field: 'ringSizes', required: false },
   { excelHeader: 'Allow Customization', field: 'allowCustomization', required: false },
   { excelHeader: 'Yellow Gold Images', field: 'imagesYellow', required: false },
   { excelHeader: 'White Gold Images', field: 'imagesWhite', required: false },
   { excelHeader: 'Rose Gold Images', field: 'imagesRose', required: false },
+  { excelHeader: 'Drive Folder', field: 'driveFolder', required: false },
   ...Array.from({ length: 12 }, (_, i) => ({ excelHeader: `Image ${i + 1}`, field: `image${i + 1}`, required: false })),
   ...Array.from({ length: 3 }, (_, i) => ({ excelHeader: `Video ${i + 1}`, field: `video${i + 1}`, required: false }))
 ];
